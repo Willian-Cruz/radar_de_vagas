@@ -19,6 +19,18 @@ Antes de iniciar qualquer tarefa:
 
 Se algum arquivo obrigatório não existir ou não puder ser lido, informe o bloqueio. Não invente seu conteúdo nem substitua decisões ausentes por suposições.
 
+### 2.1. Exceção para bootstrap documental
+
+Quando a tarefa explicitamente solicitada consistir na criação inicial dos documentos obrigatórios que ainda não existem:
+
+- Não bloquear a tarefa pela ausência dos próprios documentos que precisam ser criados.
+- Utilizar as instruções mais recentes do responsável e as definições aprovadas disponíveis.
+- Não inventar decisões ausentes.
+- Registrar os documentos criados, as decisões pendentes e as limitações.
+- Após a criação documental, aplicar integralmente as regras de leitura obrigatória nas tarefas seguintes.
+
+Esta exceção aplica-se exclusivamente à preparação documental inicial. Não autoriza ignorar documentos que já estejam disponíveis nem ampliar o escopo da tarefa.
+
 ## 3. Princípios de implementação
 
 - Execute uma tarefa por vez e respeite seu escopo.
@@ -102,7 +114,7 @@ Ao final, apresente:
 - **Implementação:** resumo do que foi realizado.
 - **Arquivos:** caminhos criados ou alterados.
 - **Testes:** comandos executados e resultados reais.
-- **Não validado:** verificações não executadas.
+- **Não validado:** verificações que não foram executadas.
 - **Pendências:** problemas, riscos e decisões necessárias.
 - **Git:** branch, commit de referência e estado das alterações, quando verificáveis.
 - **Próxima ação:** somente a próxima ação prevista.

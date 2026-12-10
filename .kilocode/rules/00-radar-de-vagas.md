@@ -17,6 +17,12 @@ Antes de iniciar uma tarefa, consulte também:
 
 Se algum documento não existir ou estiver inacessível, informe isso. Não presuma seu conteúdo.
 
+## Bootstrap documental
+
+Em tarefas explicitamente destinadas à criação inicial dos documentos obrigatórios que ainda não existem, aplique a exceção definida na seção 2.1 de `AGENTS.md`.
+
+Essa exceção é restrita ao bootstrap documental. Após a criação dos documentos, siga normalmente todas as regras de leitura obrigatória.
+
 ## Execução
 
 - Trabalhe somente na tarefa explicitamente solicitada.
