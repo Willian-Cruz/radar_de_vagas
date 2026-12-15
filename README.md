@@ -73,7 +73,6 @@ A arquitetura inicial seguirá o modelo de monólito modular, com coletores inde
 | dbt | Transformações e camada analítica |
 | Pytest | Testes automatizados |
 | Ruff | Qualidade e padronização do código |
-| Docker Compose | Ambiente de desenvolvimento |
 | GitHub | Versionamento e documentação |
 
 A implementação será incremental, respeitando as etapas e decisões documentadas.
@@ -100,6 +99,114 @@ A coleta real dependerá da avaliação das permissões de cada fonte.
 
 ---
 
+## 🐘 Banco de dados DEV (PostgreSQL nativo)
+
+O ambiente DEV utiliza o PostgreSQL instalado nativamente no Windows, isolado de qualquer configuração de PROD.
+### 1. Pré-requisitos
+
+- Python 3.11 (ou superior) instalado.
+- PostgreSQL 18 instalado e em execução no Windows (serviço `postgresql-x64-18`).
+- Arquivo `.env` com as variáveis de ambiente (copie de `.env.example` e ajuste se necessário).
+
+### 2. Verificação do serviço PostgreSQL no Windows
+
+Confirme que o serviço está em execução:
+
+```powershell
+Get-Service postgresql-x64-18 | Select-Object Name, Status, DisplayName
+```
+
+O status esperado é `Running`. Caso contrário, inicie o serviço:
+
+```powershell
+Start-Service postgresql-x64-18
+```
+
+### 3. Criação do usuário e banco DEV
+
+Crie (caso ainda não existam) o usuário e o banco exclusivos do Radar no PostgreSQL DEV, conectando como administrador local:
+
+```powershell
+psql -h localhost -p 5432 -U postgres -d postgres -c "CREATE ROLE radar_vagas_dev LOGIN PASSWORD '<senha>';"
+psql -h localhost -p 5432 -U postgres -d postgres -c "CREATE DATABASE radar_vagas_dev OWNER radar_vagas_dev;"
+```
+
+Conceda somente os privilégios necessários (não superusuário):
+
+```powershell
+psql -h localhost -p 5432 -U postgres -d radar_vagas_dev -c "GRANT CONNECT ON DATABASE radar_vagas_dev TO radar_vagas_dev;"
+psql -h localhost -p 5432 -U postgres -d radar_vagas_dev -c "GRANT USAGE, CREATE ON SCHEMA public TO radar_vagas_dev;"
+```
+
+> Substitua `<senha>` por uma senha segura. Não utilize o usuário administrativo `postgres` na conexão da aplicação.
+
+### 4. Configuração do `.env`
+
+Copie o modelo e preencha com as credenciais do ambiente DEV:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+O arquivo `.env.example` contém valores inteiramente fictícios e é versionado. O arquivo `.env` real não é versionado (consta no `.gitignore`). Não exiba senhas em logs nem as registre no Git.
+
+### 5. Instalação das dependências
+
+`requirements.txt` contém as dependências de execução e `requirements-dev.txt` acrescenta as ferramentas de desenvolvimento (Pytest e Ruff). Para desenvolver, instale as de desenvolvimento no ambiente virtual:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+```
+
+Verificações de qualidade e testes:
+
+```powershell
+ruff check .
+pytest -q
+```
+
+A configuração do Ruff e do Pytest está em `pyproject.toml`. O workflow `.github/workflows/ci.yml` executa Ruff, `alembic upgrade head`, `alembic check` e Pytest em um PostgreSQL efêmero a cada push na `main` e a cada pull request.
+
+### 6. Teste de conexão
+
+Valide a conexão utilizando as credenciais da aplicação:
+
+```powershell
+psql -h localhost -p 5432 -U radar_vagas_dev -d radar_vagas_dev -c "SELECT current_database(), current_user;"
+```
+
+Ou com Python e `psycopg`:
+
+```python
+import psycopg
+import os
+
+conn = psycopg.connect(
+    host=os.getenv("POSTGRES_HOST", "localhost"),
+    port=int(os.getenv("POSTGRES_PORT", "5432")),
+    dbname=os.getenv("POSTGRES_DB"),
+    user=os.getenv("POSTGRES_USER"),
+    password=os.getenv("POSTGRES_PASSWORD"),
+)
+print(conn)
+conn.close()
+```
+
+### 7. Iniciar e parar o serviço PostgreSQL
+
+Estes comandos são apenas instrução documentada para gerenciamento do serviço no Windows:
+
+```powershell
+Start-Service postgresql-x64-18
+Stop-Service postgresql-x64-18
+```
+
+Não execute operações destrutivas (exclusão de bancos, usuários ou volumes) sem autorização.
+
+---
+
 ## 📁 Documentação
 
 Os documentos de referência do projeto estão organizados em `docs/`.
@@ -110,6 +217,10 @@ Os documentos de referência do projeto estão organizados em `docs/`.
 | [Baseline de implementação](docs/implementation/implementation-baseline.md) | Arquitetura, tecnologias e diretrizes técnicas |
 | [Roadmap de implementação](docs/implementation/implementation-roadmap.md) | Etapas planejadas para desenvolvimento |
 | [Tarefa ativa](docs/tasks/active-task.md) | Controle da tarefa atual e próximas ações |
+| [Decisões de arquitetura (ADR)](docs/adr/README.md) | Registro das decisões técnicas e seu status |
+| [Decisões pendentes](docs/decisions/decisoes-pendentes.md) | Decisões em aberto, com a etapa em que passam a bloquear |
+| [Cadastro de fontes](docs/sources/source-register.md) | Classificação e permissões de cada fonte de dados |
+| [Dados pessoais e minimização](docs/data/lgpd-e-minimizacao.md) | Diretrizes propostas para dados pessoais nos anúncios |
 
 As instruções para agentes de programação estão disponíveis em `AGENTS.md` e `.kilocode/rules/`.
 
@@ -119,16 +230,17 @@ As instruções para agentes de programação estão disponíveis em `AGENTS.md`
 
 O desenvolvimento está organizado nas seguintes etapas:
 
-1. Auditoria e alinhamento do projeto.
-2. Preparação do ambiente DEV.
-3. Persistência e estrutura inicial do banco.
-4. Contrato comum e primeiro coletor sintético.
-5. Pipeline mínimo ponta a ponta.
-6. Interface de linha de comando (CLI).
-7. Qualidade, rastreabilidade e documentação.
-8. Avaliação e autorização de fontes reais.
-9. Normalização e qualidade dos dados.
-10. Camada analítica e entrega do MVP.
+0. Auditoria e alinhamento do projeto.
+1. Preparação do ambiente DEV.
+2. Persistência e estrutura inicial do banco.
+3. Contrato comum e primeiro coletor sintético.
+4. Pipeline mínimo ponta a ponta.
+5. Interface de linha de comando (CLI).
+6. Qualidade, rastreabilidade e documentação do MVP.
+7. Avaliação e autorização de fontes reais.
+8. Normalização e qualidade dos dados.
+9. Camada analítica e entrega do MVP.
+10. Evolução da camada analítica com dbt (proposta).
 11. Preparação e publicação em PROD.
 
 Consulte o [roadmap de implementação](docs/implementation/implementation-roadmap.md) para conhecer os objetivos e critérios de aceitação de cada etapa.

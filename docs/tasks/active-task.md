@@ -1,117 +1,243 @@
 # Active Task — Radar de Vagas
 
-**Status:** Pendente de execução  
-**Etapa:** Etapa 0 — Auditoria e alinhamento do projeto  
+**Status:** Em andamento  
+**Etapa:** Etapa 2 — Persistência e estrutura inicial do banco (correções pós-auditoria)  
+**Tarefa atual:** Bloco 2 — Ferramental e CI (plano de correção da auditoria)  
 **Responsável pelas decisões:** Responsável pelo projeto
 
 ---
 
-## 1. Objetivo da tarefa
+## 1. Objetivo da tarefa atual
 
-Realizar a auditoria inicial do repositório e confirmar que a implementação poderá começar alinhada à documentação aprovada e ao estado real do Git.
+Corrigir as lacunas identificadas na auditoria de 14/12/2026 antes de iniciar a Etapa 3, sem ampliar escopo e sem alterar PROD.
 
-A auditoria deverá:
+O plano de correção está organizado em blocos, cada um em sua própria branch. Nenhum commit, push ou operação de banco é realizado sem autorização explícita do responsável.
 
-- Identificar repositório, branch e commit atuais.
-- Verificar alterações locais e arquivos não rastreados.
-- Conferir os documentos de referência.
-- Identificar divergências, ausências e decisões pendentes relevantes.
-- Confirmar a separação entre DEV e PROD.
-- Registrar a próxima tarefa sem antecipar sua execução.
+| Bloco | Branch | Situação |
+|---|---|---|
+| 0. Saneamento Git e baseline | `chore/saneamento-docs` | Documentação ajustada; baseline aprovado pelo responsável em 14/12/2026; commit pendente |
+| 1. Documentação de decisões e governança | `docs/governanca-decisoes` | Documentos criados; ADRs aprovados em 14/12/2026 (G2); commit pendente |
+| 2. Ferramental e CI | `chore/tooling-ci` | Em andamento (arquivos criados; CI ainda não executado no GitHub) |
+| 3. Segurança de ambiente | `feat/seguranca-ambiente` | Não iniciado |
+| 4. Modelo v2 | `feat/modelo-v2` | Não iniciado |
+| 5. Testes de integração reais | `test/integracao-persistencia` | Não iniciado |
+| 6. Especificações para a Etapa 3 | `docs/specs-etapa-3` | Não iniciado |
+| 7. Limpeza menor | `chore/limpeza` | Não iniciado |
+
+### Decisões do responsável registradas
+
+- Histórico por execução: tabela append-only de observações (opção B). Pendente de proposta formal e aprovação (Bloco 4).
+- DEV usa PostgreSQL nativo, instalado na máquina de desenvolvimento.
+- Uma branch por bloco; o responsável autoriza cada commit e push.
 
 ---
 
 ## 2. Situação atual
 
-A documentação inicial do projeto foi publicada no repositório GitHub, na branch `main`.
+**Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`)  
+**Branch de trabalho:** `chore/tooling-ci` (criada a partir de `docs/governanca-decisoes`; as alterações dos Blocos 0 a 2 continuam não commitadas)  
+**Commit de referência:** `2110df7` — `docs: ajustes na documentação`
 
-Os seguintes arquivos foram identificados na árvore do commit de referência:
+### Estado do Git
+
+- Nenhum commit ou push realizado nesta tarefa.
+- Alterações da Etapa 2 (`app/`, `alembic/`, `alembic.ini`, `tests/`, `requirements.txt`, `.env.example`, `docs/implementation/proposta-modelagem-dados.md`) continuam não rastreadas, aguardando autorização para commit.
+- `README.md`, `docs/tasks/active-task.md`, `docs/implementation/implementation-baseline.md` e `docs/implementation/implementation-roadmap.md` estão modificados localmente.
+
+### Estrutura documental
 
 | Documento | Situação |
 |---|---|
 | `AGENTS.md` | Versionado |
 | `.kilocode/rules/00-radar-de-vagas.md` | Versionado |
-| `README.md` | Versionado |
+| `README.md` | Versionado (modificado) |
 | `docs/product/product-definition.md` | Versionado |
-| `docs/implementation/implementation-baseline.md` | Versionado |
-| `docs/implementation/implementation-roadmap.md` | Versionado |
-| `docs/tasks/active-task.md` | Versionado |
-| `.gitignore` | Versionado |
-
-**Repositório:** `Willian-Cruz/radar_de_vagas`  
-**Branch de referência:** `main`  
-**Commit de referência:** `e178590` — `docs: add documentação inicial do projeto`
-
-A confirmação acima representa o estado remoto consultado no GitHub. O estado local ainda precisa ser verificado.
+| `docs/implementation/implementation-baseline.md` | Versionado (modificado; seções 6 a 10 em rascunho proposto) |
+| `docs/implementation/implementation-roadmap.md` | Versionado (modificado) |
+| `docs/implementation/proposta-modelagem-dados.md` | Não rastreado |
+| `docs/tasks/active-task.md` | Versionado (modificado) |
 
 ---
 
-## 3. Escopo
+## 3. Bloco 0 — Saneamento Git e documentação
 
-Esta tarefa contempla exclusivamente a auditoria e o alinhamento inicial do projeto.
+**Status:** Em andamento.
 
-Inclui:
+### Realizado
 
-- Conferir o estado local do Git.
-- Revisar os documentos obrigatórios e suas referências.
-- Identificar conflitos, ausências e decisões pendentes.
-- Confirmar as regras de isolamento entre DEV e PROD.
-- Registrar os resultados e a próxima ação.
+- [x] Branch `chore/saneamento-docs` criada a partir de `main`, preservando as alterações existentes.
+- [x] Documentação alinhada ao PostgreSQL nativo em DEV (baseline, roadmap, README e este arquivo).
+- [x] Baseline: tabela de tecnologias ajustada; acrescentada a nota de que o PostgreSQL de DEV é instalado nativamente.
+- [x] Baseline: frase truncada da seção 6 completada e seções 7 a 10 redigidas como **rascunho proposto**, derivado de `AGENTS.md`, roadmap e product-definition.
+- [x] Roadmap: Etapa 1 passa a prever PostgreSQL local nativo.
+- [x] `active-task.md` reorganizado (numeração única, sem itens contraditórios).
 
-Não inclui:
+### Pendente
 
-- Implementação de funcionalidades.
-- Configuração do ambiente DEV.
-- Criação ou alteração de banco de dados.
-- Integração com fontes de vagas.
-- Execução de migrations.
-- Publicação em PROD.
-- Alterações de arquitetura ou escopo sem aprovação.
+- [x] Aprovação do responsável sobre o texto restaurado do baseline (portão G1), em 14/12/2026.
+- [ ] Registro formal da aprovação da modelagem em `proposta-modelagem-dados.md` (o responsável ainda não confirmou a aprovação).
+- [ ] Autorização para commitar a Etapa 2 e este bloco.
 
----
+### Não validado
 
-## 4. Validações realizadas e necessárias
-
-### Já realizadas — estado remoto
-
-- [x] Conferência da existência dos arquivos na branch `main` do GitHub.
-- [x] Conferência da estrutura de diretórios publicada.
-- [x] Leitura dos documentos principais de instrução, baseline, roadmap e tarefa ativa.
-- [x] Identificação do commit remoto de referência (`e178590`).
-
-### Ainda não realizadas
-
-- [ ] Verificar branch, commit e alterações pendentes no repositório local.
-- [ ] Verificar arquivos locais não rastreados.
-- [ ] Conferir se o conteúdo local corresponde ao estado remoto esperado.
-- [ ] Concluir a auditoria de consistência dos documentos e registrar eventuais divergências.
-- [ ] Confirmar a separação entre DEV e PROD no estado local do projeto.
-
-Nenhuma validação não executada deve ser considerada concluída.
+- Os arquivos alterados foram revisados apenas por diff e busca textual; não há teste automatizado para documentação.
 
 ---
 
-## 5. Pendências
+## 4. Histórico da Etapa 0 — Auditoria e alinhamento
 
-- [ ] Conferir o estado local do Git e preservar alterações existentes.
-- [ ] Concluir a auditoria dos documentos e das decisões aprovadas.
-- [ ] Registrar divergências, riscos e decisões pendentes, se houver.
-- [ ] Confirmar o isolamento entre DEV e PROD.
-- [ ] Registrar o resultado da Etapa 0.
+**Status:** Concluída.
+
+A auditoria confirmou que a documentação necessária estava presente e que não havia divergências impeditivas para iniciar a preparação do ambiente DEV. Validações realizadas: identificação do repositório, branch e commit; conferência dos documentos; verificação de alterações locais e sincronização com `origin/main`; confirmação da separação DEV e PROD.
 
 ---
 
-## 6. Próxima ação
+## 5. Etapa 1 — Preparação do ambiente DEV
 
-Executar a Etapa 0 — Auditoria e alinhamento do projeto, seguindo o `docs/implementation/implementation-roadmap.md`.
+**Status geral:** Concluída.
 
-Não iniciar a Etapa 1 até que os critérios de aceitação da Etapa 0 tenham sido verificados ou suas pendências estejam explicitamente registradas.
+### 5.1. Dependências iniciais
+
+**Ambiente identificado:** Python `3.11.9`, ambiente virtual `.venv`.
+
+| Pacote | Versão | Finalidade |
+|---|---|---|
+| SQLAlchemy | 2.0.36 | Mapeamento objeto-relacional e acesso ao banco |
+| alembic | 1.13.2 | Controle de migrations |
+| pydantic | 2.9.2 | Validação e estruturação de dados |
+| pytest | 8.3.3 | Testes automatizados |
+| ruff | 0.8.1 | Qualidade e padronização do código |
+| psycopg[binary] | 3.2.3 | Driver PostgreSQL |
+| python-dotenv | 1.0.1 | Carregamento do `.env` (adoção pendente de ADR) |
+
+Validações realizadas: criação do `requirements.txt`, instalação no `.venv`, conferência de versões, importações essenciais, `ruff --version` e `ruff check .`.
+
+O Ruff foi executado quando ainda não havia código Python da aplicação; a validação confirma o funcionamento da ferramenta, não a qualidade do código. O dbt não foi incluído nesta etapa, conforme o baseline.
+
+### 5.2. PostgreSQL DEV nativo (Windows)
+
+**Status:** Configurado e validado.
+
+- Serviço Windows: `postgresql-x64-18` (estado `Running`), PostgreSQL 18.6.
+- Host `localhost`, porta `5432`.
+- Banco DEV: `radar_vagas_dev` (dono `radar_vagas_dev`).
+- Usuário da aplicação: `radar_vagas_dev` (não superusuário).
+- Senha fornecida por variável de ambiente (`.env`, não versionado).
+
+Arquivos: `.env.example` (valores fictícios, versionado), `.env` (não versionado, ignorado) e `README.md` (documentação do PostgreSQL nativo).
+
+Validações executadas: serviço em `Running`; conexão como `postgres` e com as credenciais da aplicação; `SELECT current_database(), current_user`; `SELECT version()`; usuário não superusuário; privilégios `CONNECT` e `USAGE, CREATE` concedidos; `.env` ignorado pelo Git; `git diff --check` sem erros.
+
+Nenhuma configuração de PROD foi realizada.
 
 ---
 
-## 7. Histórico de atualização
+## 6. Etapa 2 — Persistência e estrutura inicial do banco
+
+**Status geral:** Em andamento (implementada em DEV; aguardando revisão técnica do responsável).
+
+### 6.1. Sub-tarefa 2.1 — Análise e proposta de modelagem
+
+**Status:** Concluída; aprovação formal pendente.
+
+- Proposta em `docs/implementation/proposta-modelagem-dados.md`, com três tabelas: `fontes_coleta`, `execucoes_pipeline`, `oportunidades`.
+- Decisões incorporadas: sem tabela de histórico de coletas nesta versão (a ser reaberta no Bloco 4), sem deduplicação automática, sem tabela `empresas` (`empresa_nome TEXT`), `salario TEXT` sem conversão, sem CHECK de `modalidade` e `senioridade`, índices reduzidos ao conjunto inicial, FK composta `(execucao_id, fonte_coleta_id)`, `payload_original JSONB NOT NULL` (não preserva byte a byte).
+
+### 6.2. Sub-tarefa 2.2 — Implementação inicial com SQLAlchemy e Alembic
+
+**Status:** Concluída (validada em DEV).
+
+- Estrutura `app/db/` (`base.py`, `config.py`, `models.py`, `session.py`), configuração do Alembic e migration inicial `62166d91d15c`.
+- Decisões técnicas: Python 3.11, SQLAlchemy 2.x, psycopg 3, python-dotenv; URL de conexão construída só a partir de variáveis de ambiente; nenhuma credencial no código.
+- Validações registradas na época: 9 testes, estrutura física conferida no PostgreSQL DEV, `alembic upgrade head`, `ruff check .`.
+
+### 6.3. Sub-tarefa 2.2.1 — Correções de consistência SQLAlchemy, Alembic e PostgreSQL
+
+**Status:** Concluída.
+
+- FK e UniqueConstraint nomeadas, três índices declarados nos modelos, tipagem `datetime` e `date`, carregamento dos modelos no `alembic/env.py`.
+- Migration `62166d91d15c` preservada; banco DEV não alterado.
+- Validações registradas na época: 11 testes, `ruff check .`, `alembic check` sem diferenças.
+
+### 6.4. Reverificação na auditoria de 14/12/2026
+
+- [x] `pytest -q`: 11 testes passaram.
+- [x] `ruff check .`: sem erros.
+- [ ] `alembic current` e `alembic check`: não reexecutados na auditoria (dependem do banco DEV).
+
+### 6.5. Limitações conhecidas (a tratar nos próximos blocos)
+
+- Dois testes não verificam comportamento (`test_modelos_importaveis` e `test_indices_aprovados_validacao_fisica`); não há testes de integração com INSERT e SELECT.
+- Não há distinção entre dado sintético e real no modelo.
+- `execucoes_pipeline` só consegue registrar a execução no fim (sem status `em_execucao`).
+- `oportunidades` não tem chave de identidade por fonte nem histórico por execução.
+- `APP_ENV` e trava contra PROD não existem.
+- Ausência de `pyproject.toml`, CI e `naming_convention` nos metadados.
+
+---
+
+## 7. Bloco 1 — Documentação de decisões e governança
+
+**Status:** Documentos produzidos. ADRs 0001 a 0004 aprovados pelo responsável em 14/12/2026 (G2); a direção do ADR-0002 está aceita e seus detalhes aguardam o G4. A aprovação da Etapa 10 (dbt) no roadmap segue pendente.
+
+### Realizado
+
+- [x] `docs/adr/` com README e ADR-0001 a ADR-0004 (aceitos em 14/12/2026).
+- [x] `docs/decisions/decisoes-pendentes.md`: as 12 decisões do `product-definition.md` (seção 11) mais 5 decisões adicionais da auditoria, com a etapa em que passam a bloquear.
+- [x] `docs/sources/source-register.md`: modelo de cadastro de fontes (nenhuma fonte avaliada).
+- [x] `docs/data/lgpd-e-minimizacao.md`: diretrizes propostas para dados pessoais.
+- [x] Roadmap: nova Etapa 10 (dbt, proposta), posicionada **após** a primeira entrega por SQL (Etapa 9), conforme o `product-definition.md` (seção 8); a antiga Etapa 10 (PROD) passou a Etapa 11. Etapa 9 passou a citar a primeira entrega por SQL.
+- [x] README: lista de etapas alinhada ao roadmap (0 a 11) e tabela de documentos ampliada.
+- [x] Exemplos de nomes de portais removidos da proposta de modelagem.
+
+### Pendente
+
+- [x] Aprovação dos ADRs 0001 a 0004 (G2). A lista de decisões pendentes permanece como documento de acompanhamento.
+- [ ] Aprovação da nova Etapa 10 (dbt) no roadmap.
+
+## 8. Bloco 2 — Ferramental e CI
+
+**Status:** Em andamento (arquivos criados e verificados localmente; workflow não executado no GitHub).
+
+### Realizado
+
+- [x] `pyproject.toml`: configuração do Ruff (Python 3.11, regras padrão explicitadas) e do Pytest (`testpaths`, `pythonpath`, marcador `integration`). A regra de ordenação de imports não foi habilitada para não alterar o código nem a migration existentes.
+- [x] Dependências separadas: `requirements.txt` (execução) e `requirements-dev.txt` (inclui o primeiro e acrescenta Pytest e Ruff), versões fixadas como antes.
+- [x] `.github/workflows/ci.yml`: PostgreSQL 18 efêmero com credenciais fictícias; executa Ruff, `alembic upgrade head`, `alembic check` e Pytest.
+- [x] `.gitattributes` com `* text=auto eol=lf`. O índice do repositório já usa LF; os avisos de CRLF vêm do `core.autocrlf=true` local.
+- [x] README: instruções de instalação com `requirements-dev.txt`, comandos de qualidade e menção ao CI.
+
+### Validações executadas
+
+- `ruff check .`: sem erros.
+- `pytest -q`: 11 passaram.
+- `alembic upgrade head --sql` (modo offline, sem conexão): gera as três tabelas e os três índices.
+- Sintaxe YAML do workflow carregada com PyYAML do Python do sistema.
+
+### Não validado
+
+- Execução do workflow no GitHub (exige push autorizado).
+- `alembic upgrade head` e `alembic check` contra um banco real.
+- Instalação limpa a partir de `requirements-dev.txt` em um ambiente virtual novo.
+
+## 9. Próxima ação
+
+Aguardar a revisão do Bloco 2 e a autorização para commitar a Etapa 2 e os Blocos 0 a 2. Em seguida, iniciar o Bloco 3 (segurança de ambiente), que inclui o portão G3 (autorização para criar o banco de teste). Não iniciar a Etapa 3.
+
+---
+
+## 10. Histórico de atualização
 
 | Data | Atualização |
 |---|---|
 | 10/12/2026 | Documentação inicial publicada na branch `main`; commit remoto `e178590` identificado. |
-| 10/12/2026 | Registro da tarefa atualizado para refletir a publicação documental e a Etapa 0 pendente. |
+| 10/12/2026 | Etapa 0 — Auditoria e alinhamento — concluída. |
+| 10/12/2026 | Etapa 1 iniciada; dependências iniciais instaladas e validadas no `.venv`. |
+| 11/12/2026 | PostgreSQL nativo (18.6) adotado como estratégia DEV; banco e usuário `radar_vagas_dev` criados; conexão validada; `.env.example` e `README.md` atualizados. Etapa 1 concluída. |
+| 11/12/2026 | Início da Etapa 2. Tarefa 2.1 concluída; proposta documentada, aguardando aprovação. |
+| 14/12/2026 | Revisão e ajustes finais da proposta de modelagem (3 tabelas, FK composta, índices, `empresa_nome`, `salario TEXT`). |
+| 14/12/2026 | Implementação 2.2 (SQLAlchemy, Alembic, migration `62166d91d15c` aplicada em DEV) e correções 2.2.1 (11 testes, ruff e alembic check aprovados). |
+| 14/12/2026 | Auditoria do projeto: lacunas de planejamento, modelo, testes e ambiente identificadas; plano de correção em 8 blocos aprovado pelo responsável. |
+| 14/12/2026 | Bloco 0 iniciado na branch `chore/saneamento-docs`: documentação alinhada ao PostgreSQL nativo, baseline completado em rascunho proposto, `active-task.md` reorganizado. |
+| 14/12/2026 | Baseline aprovado pelo responsável. Bloco 1 iniciado na branch `docs/governanca-decisoes`: ADRs 0001 a 0004 (Proposto), decisões pendentes, cadastro de fontes, diretrizes de dados pessoais, nova Etapa 10 (dbt) no roadmap e README alinhado. |
+| 14/12/2026 | ADRs 0001 a 0004 aprovados. Bloco 2 iniciado na branch `chore/tooling-ci`: `pyproject.toml`, requirements separados, workflow de CI e `.gitattributes`. |
