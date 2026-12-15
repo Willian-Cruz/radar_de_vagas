@@ -2,7 +2,7 @@
 
 **Status:** Em andamento  
 **Etapa:** Etapa 2 — Persistência e estrutura inicial do banco (correções pós-auditoria)  
-**Tarefa atual:** Bloco 6 — Especificações para a Etapa 3 (plano de correção da auditoria)  
+**Tarefa atual:** Bloco 7 — Limpeza menor (plano de correção da auditoria)  
 **Responsável pelas decisões:** Responsável pelo projeto
 
 ---
@@ -21,8 +21,8 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 | 3. Segurança de ambiente | `feat/seguranca-ambiente` | Commitado em `9cc6512`; validado no banco de teste |
 | 4. Modelo v2 | `feat/modelo-v2` | Commitado em `332a70d` (migration `5737f35a0ea1`); validado no banco de teste; **não aplicado no DEV** |
 | 5. Testes de integração reais | `test/integracao-persistencia` | Commitado em `4a610cd`; 85 testes passam |
-| 6. Especificações para a Etapa 3 | `docs/specs-etapa-3` | Quatro documentos redigidos; aguardando revisão, aprovação das decisões e commit |
-| 7. Limpeza menor | `chore/limpeza` | Não iniciado |
+| 6. Especificações para a Etapa 3 | `docs/specs-etapa-3` | Commitado em `8d8e507`; decisões C, E e O aguardam aprovação |
+| 7. Limpeza menor | `chore/limpeza` | Implementado e validado; aguardando revisão e commit |
 
 ### Decisões do responsável registradas
 
@@ -35,12 +35,12 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 ## 2. Situação atual
 
 **Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`)  
-**Branch de trabalho:** `docs/specs-etapa-3` (criada a partir de `test/integracao-persistencia`; a cadeia de branches contém os commits dos Blocos 0 a 5)  
+**Branch de trabalho:** `chore/limpeza` (criada a partir de `docs/specs-etapa-3`; a cadeia de branches contém os commits dos Blocos 0 a 6)  
 **Commit de referência:** `ab30fac` — `chore: adiciona ferramental, CI e atualiza README e tarefa ativa` (base: `2110df7`)
 
 ### Estado do Git
 
-- Commits autorizados pelo responsável em 14/12/2026: `e68fa98` (Etapa 2, persistência), `a9ba764` (baseline, remoção das menções ao Docker, ADRs e governança) e `ab30fac` (ferramental, CI, README e tarefa ativa), na branch `chore/tooling-ci`; `9cc6512` (Bloco 3, `APP_ENV` e trava de PROD), na branch `feat/seguranca-ambiente`.
+- Commits autorizados pelo responsável em 14/12/2026: `e68fa98` (Etapa 2, persistência), `a9ba764` (baseline, ADRs e governança) e `ab30fac` (ferramental, CI, README e tarefa ativa), na branch `chore/tooling-ci`; `9cc6512` (Bloco 3, `APP_ENV` e trava de PROD), na branch `feat/seguranca-ambiente`.
 - Nenhum push realizado; as branches ainda não existem no remoto.
 - As branches `chore/saneamento-docs` e `docs/governanca-decisoes` permanecem em `2110df7`, sem commits próprios (o trabalho dos Blocos 0 e 1 foi commitado na branch `chore/tooling-ci`).
 - `README.md`, `docs/tasks/active-task.md`, `docs/implementation/implementation-baseline.md` e `docs/implementation/implementation-roadmap.md` estão modificados localmente.
@@ -329,7 +329,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 12. Bloco 6 — Especificações para a Etapa 3
 
-**Status:** Documentos redigidos; aguardando revisão, aprovação das decisões e commit. Nenhum código foi criado.
+**Status:** Commitado em `8d8e507`. Nenhum código foi criado. As decisões abaixo aguardam aprovação.
 
 ### Realizado
 
@@ -352,15 +352,51 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 ### Pendente
 
 - [ ] Aprovação das decisões C1 a C8, E1 a E4 e O1 a O5.
-- [ ] Autorização de commit.
+- [x] Autorização de commit (`8d8e507`).
 
-## 13. Próxima ação
+## 13. Bloco 7 — Limpeza menor
 
-Aguardar a revisão do Bloco 6 (aprovação das decisões C, E e O) e a autorização para commit. Em seguida, Bloco 7 (limpeza menor). A aplicação da migration no DEV segue pendente de autorização. Não iniciar a Etapa 3.
+**Status:** Implementado e validado; aguardando revisão e commit.
+
+### Realizado
+
+- [x] `alembic.ini`: removido o hook `black` de `post_write_hooks`. O `black` não é dependência do projeto (a qualidade é verificada pelo Ruff) e fazia o `alembic revision` terminar com erro depois de criar o arquivo. O comentário do hook, que estava com a codificação corrompida, foi substituído por um texto em UTF-8.
+- [x] README: `python-dotenv` incluído na tabela de tecnologias (ADR-0003).
+- [x] Esta tarefa: ajustada a descrição de um commit, que citava uma tecnologia descartada.
+
+### Já resolvido em blocos anteriores (conferido)
+
+- Valor fictício de senha em `.env.example` (corrigido no Bloco 2), cópia do `.env` com `Copy-Item` no README, caminho `.kilocode/rules/` (existe e está correto) e ausência, nos documentos, de menções à tecnologia de contêineres descartada.
+
+### Validações executadas
+
+- `ruff check .`: sem erros.
+- `alembic heads`: `5737f35a0ea1`. Com `APP_ENV=test`: `alembic current` em `5737f35a0ea1 (head)` e `alembic check` sem diferenças.
+- `pytest -q`: 85 passaram.
+- `git diff --check`: sem problemas.
+- Busca pela tecnologia de contêineres descartada em `md`, `yml`, `toml`, `txt`, `ini` e `example`: nenhuma ocorrência.
+
+### Não validado
+
+- Geração de uma nova migration com `alembic revision` após a mudança do hook (não executada, para não criar arquivo desnecessário).
+
+### Avisos para o responsável (sem ação tomada)
+
+- **Worktree órfão do Kilo:** `C:/Users/Cliente/.local/share/kilo/worktree-pool/radar-de-vagas-29036b9ebf39/strong-borogovia` (`2110df7`, HEAD destacado), fora deste repositório de trabalho. Não foi removido.
+- **Baseline:** o `implementation-baseline.md` não lista o `python-dotenv` na tabela de tecnologias. O ADR-0003 foi aceito, mas incluir a linha altera uma fonte de verdade e depende da sua decisão.
+- **Branches vazias:** `chore/saneamento-docs` e `docs/governanca-decisoes` seguem existindo; a exclusão depende de autorização.
+
+### Pendente
+
+- [ ] Revisão e autorização de commit.
+
+## 14. Próxima ação
+
+Aguardar a revisão do Bloco 7 e a autorização para commit. Com o plano da auditoria concluído, decidir: aprovação das decisões C, E e O; autorização para aplicar a migration no DEV; push e PR (o CI nunca rodou no GitHub); escolha do primeiro portal (D1). Não iniciar a Etapa 3.
 
 ---
 
-## 14. Histórico de atualização
+## 15. Histórico de atualização
 
 | Data | Atualização |
 |---|---|
@@ -381,3 +417,4 @@ Aguardar a revisão do Bloco 6 (aprovação das decisões C, E e O) e a autoriza
 | 14/12/2026 | Proposta do modelo v2 aprovada (G4). Modelos e migration `5737f35a0ea1` implementados e validados no banco de teste (upgrade, check, downgrade, upgrade e teste de comportamento com rollback). DEV não alterado. |
 | 14/12/2026 | Bloco 4 commitado (`332a70d`). Bloco 5 na branch `test/integracao-persistencia`: 56 testes de integração no banco de teste, remoção de 2 testes vazios; 85 testes passam. |
 | 14/12/2026 | Bloco 5 commitado (`4a610cd`). Bloco 6 na branch `docs/specs-etapa-3`: contrato do coletor, escopo de coleta, operação e dicionário de dados redigidos. |
+| 14/12/2026 | Bloco 6 commitado (`8d8e507`). Bloco 7 na branch `chore/limpeza`: hook `black` removido do `alembic.ini`, `python-dotenv` no README; 85 testes passam. |

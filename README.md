@@ -70,6 +70,7 @@ A arquitetura inicial seguirá o modelo de monólito modular, com coletores inde
 | SQLAlchemy | Persistência e acesso ao banco |
 | Alembic | Controle de migrations |
 | Pydantic | Validação de dados |
+| python-dotenv | Carga dos arquivos `.env` de DEV e de teste (ADR-0003) |
 | dbt | Transformações e camada analítica |
 | Pytest | Testes automatizados |
 | Ruff | Qualidade e padronização do código |
