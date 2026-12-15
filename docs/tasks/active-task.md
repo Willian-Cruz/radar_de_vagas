@@ -19,7 +19,7 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 | 1. Documentação de decisões e governança | `docs/governanca-decisoes` | Documentos criados; ADRs aprovados em 14/12/2026 (G2); commitado em `a9ba764` |
 | 2. Ferramental e CI | `chore/tooling-ci` | Commitado em `ab30fac`; CI ainda não executado no GitHub |
 | 3. Segurança de ambiente | `feat/seguranca-ambiente` | Commitado em `9cc6512`; validado no banco de teste |
-| 4. Modelo v2 | `feat/modelo-v2` | Commitado em `332a70d` (migration `5737f35a0ea1`); validado no banco de teste; **não aplicado no DEV** |
+| 4. Modelo v2 | `feat/modelo-v2` | Commitado em `332a70d` (migration `5737f35a0ea1`); validado no banco de teste; migration aplicada no DEV em 14/12/2026 |
 | 5. Testes de integração reais | `test/integracao-persistencia` | Commitado em `4a610cd`; 85 testes passam |
 | 6. Especificações para a Etapa 3 | `docs/specs-etapa-3` | Commitado em `8d8e507`; decisões C, E e O aguardam aprovação |
 | 7. Limpeza menor | `chore/limpeza` | Implementado e validado; aguardando revisão e commit |
@@ -260,7 +260,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 10. Bloco 4 — Modelo v2
 
-**Status:** Concluído e commitado em `332a70d`. Proposta aprovada pelo responsável em 14/12/2026 (G4). **A migration não foi aplicada no banco DEV.**
+**Status:** Concluído e commitado em `332a70d`. Proposta aprovada pelo responsável em 14/12/2026 (G4). A migration foi aplicada no banco DEV em 14/12/2026 (seção 14).
 
 ### Realizado
 
@@ -292,7 +292,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 ### Pendente
 
 - [x] Revisão e autorização de commit (`332a70d`).
-- [ ] Autorização para aplicar a migration no DEV.
+- [x] Autorização para aplicar a migration no DEV (14/12/2026; aplicada, ver seção 14).
 
 ## 11. Bloco 5 — Testes de integração reais
 
@@ -351,7 +351,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ### Pendente
 
-- [ ] Aprovação das decisões C1 a C8, E1 a E4 e O1 a O5.
+- [x] Aprovação das decisões C1 a C8, E1 a E4 e O1 a O5 (14/12/2026, como propostas).
 - [x] Autorização de commit (`8d8e507`).
 
 ## 13. Bloco 7 — Limpeza menor
@@ -390,13 +390,36 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 - [ ] Revisão e autorização de commit.
 
-## 14. Próxima ação
+## 14. Aplicação da migration `5737f35a0ea1` no banco DEV
 
-Aguardar a revisão do Bloco 7 e a autorização para commit. Com o plano da auditoria concluído, decidir: aprovação das decisões C, E e O; autorização para aplicar a migration no DEV; push e PR (o CI nunca rodou no GitHub); escolha do primeiro portal (D1). Não iniciar a Etapa 3.
+**Status:** Concluída em 14/12/2026, com autorização explícita do responsável.
+
+### Antes
+
+- Banco `radar_vagas_dev`, revisão `62166d91d15c`, três tabelas (`fontes_coleta`, `execucoes_pipeline` e `oportunidades`) com **0 linhas** cada.
+
+### Executado (com `APP_ENV=dev` definido apenas na sessão do comando)
+
+- `alembic upgrade head`: `62166d91d15c` → `5737f35a0ea1`, sem erros.
+- `alembic current`: `5737f35a0ea1 (head)`. `alembic check`: sem diferenças.
+
+### Depois
+
+- Quatro tabelas de negócio mais `alembic_version`; `observacoes_oportunidade` criada e vazia; colunas novas presentes (`sintetica`, `ambiente`, `versao_codigo`, `parametros`, `erro_resumo`, `primeira_execucao_id`, `payload_hash`); constraints no banco: 8 CHECK, 5 FK, 5 PK e 5 UNIQUE; todas as tabelas com 0 linhas.
+- `pytest -q` (banco de teste): 85 passaram. PROD não foi tocado.
+
+### Pendência do responsável
+
+- O `.env` local **não contém `APP_ENV`** e não foi alterado. Para usar o Alembic e a aplicação em DEV é preciso acrescentar a linha `APP_ENV=dev` a esse arquivo; sem ela a configuração recusa a execução.
+- Não foi testado o `downgrade` no DEV (validado apenas no banco de teste).
+
+## 15. Próxima ação
+
+Aguardar a autorização para commitar o registro das aprovações e da aplicação no DEV (seção 14). Com o plano da auditoria concluído, restam decisões do responsável: push e PR (o CI nunca rodou no GitHub), escolha do primeiro portal (D1) e inclusão do `python-dotenv` no baseline. A Etapa 3 só deve ser iniciada quando o responsável solicitar.
 
 ---
 
-## 15. Histórico de atualização
+## 16. Histórico de atualização
 
 | Data | Atualização |
 |---|---|
@@ -418,3 +441,4 @@ Aguardar a revisão do Bloco 7 e a autorização para commit. Com o plano da aud
 | 14/12/2026 | Bloco 4 commitado (`332a70d`). Bloco 5 na branch `test/integracao-persistencia`: 56 testes de integração no banco de teste, remoção de 2 testes vazios; 85 testes passam. |
 | 14/12/2026 | Bloco 5 commitado (`4a610cd`). Bloco 6 na branch `docs/specs-etapa-3`: contrato do coletor, escopo de coleta, operação e dicionário de dados redigidos. |
 | 14/12/2026 | Bloco 6 commitado (`8d8e507`). Bloco 7 na branch `chore/limpeza`: hook `black` removido do `alembic.ini`, `python-dotenv` no README; 85 testes passam. |
+| 14/12/2026 | Bloco 7 commitado (`ad627c5`). Decisões C1 a C8, E1 a E4 e O1 a O5 aprovadas pelo responsável. Migration `5737f35a0ea1` aplicada no banco DEV (tabelas vazias antes e depois). |

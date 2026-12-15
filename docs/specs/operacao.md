@@ -1,6 +1,6 @@
 # Especificação — Operação: ciclo da execução, logs, erros, retry e volume
 
-**Status:** Proposta, **pendente de aprovação do responsável**. Refere-se às decisões adicionais A2 (logs, retry e rate limit) e A3 (volume e retenção). Nada aqui foi implementado.
+**Status:** **Aprovada pelo responsável em 14/12/2026** (decisões O1 a O5, como propostas). Refere-se às decisões adicionais A2 (logs, retry e rate limit) e A3 (volume e retenção). Os números de retry e a estimativa de volume continuam a ser fixados e medidos na Etapa 7. Nada aqui foi implementado.
 **Base:** `implementation-baseline.md` (seções 4.2, 6 e 8, esta em rascunho aprovado), `product-definition.md` (seção 9), ADR-0002 e `proposta-modelagem-dados-v2.md`.
 
 ---

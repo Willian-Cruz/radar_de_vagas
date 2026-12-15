@@ -254,8 +254,8 @@ Os documentos de referência do projeto estão organizados em `docs/`.
 | [Cadastro de fontes](docs/sources/source-register.md) | Classificação e permissões de cada fonte de dados |
 | [Dados pessoais e minimização](docs/data/lgpd-e-minimizacao.md) | Diretrizes propostas para dados pessoais nos anúncios |
 | [Dicionário de dados](docs/data/dicionario-dados.md) | Tabelas e colunas do modelo v2 |
-| [Contrato do coletor](docs/specs/contrato-coletor.md) | Proposta de contrato e do coletor sintético (Etapa 3) |
-| [Escopo de coleta](docs/specs/escopo-coleta.md) | Abrangência, áreas e termos de busca propostos |
+| [Contrato do coletor](docs/specs/contrato-coletor.md) | Contrato e coletor sintético aprovados (Etapa 3) |
+| [Escopo de coleta](docs/specs/escopo-coleta.md) | Abrangência, áreas e termos de busca aprovados |
 | [Operação](docs/specs/operacao.md) | Ciclo da execução, logs, erros, retry e estimativa de volume |
 
 As instruções para agentes de programação estão disponíveis em `AGENTS.md` e `.kilocode/rules/`.

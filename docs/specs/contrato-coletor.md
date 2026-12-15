@@ -1,6 +1,6 @@
 # Especificação — Contrato do coletor (Etapa 3)
 
-**Status:** Proposta, **pendente de aprovação do responsável**. Nada aqui foi implementado.
+**Status:** **Aprovada pelo responsável em 14/12/2026** (decisões C1 a C8, como propostas). Nada aqui foi implementado; a implementação é a Etapa 3.
 **Base:** `implementation-baseline.md` (seção 4.1), `implementation-roadmap.md` (Etapa 3), `product-definition.md` (seções 5, 6 e 9), `proposta-modelagem-dados-v2.md` e ADR-0002.
 
 ---

@@ -28,14 +28,14 @@ A coluna "Bloqueia a partir de" indica a etapa do roadmap em que a ausência da 
 | # | Decisão | Bloqueia a partir de | Observações | Situação |
 |---|---|---|---|---|
 | A1 | Tratamento de dados pessoais presentes no `payload_original` (por exemplo, nome ou e-mail de recrutador) | Etapa 7 (primeira coleta real) | Há tensão entre "preservar os dados originais" e minimização; ver `docs/data/lgpd-e-minimizacao.md` | Pendente |
-| A2 | Política de logs, retry, backoff e rate limit por fonte | Etapa 4 (logs) e Etapa 7 (retry e limites) | Ver baseline, seção 8 (rascunho) | Proposta em `docs/specs/operacao.md` (O1 a O5) |
-| A3 | Estimativa de volume e política de retenção | Etapa 4 | Define se o payload é guardado em toda observação ou apenas quando muda | Estimativa ilustrativa em `docs/specs/operacao.md`, seção 5; medir na Etapa 7 |
+| A2 | Política de logs, retry, backoff e rate limit por fonte | Etapa 4 (logs) e Etapa 7 (retry e limites) | Ver baseline, seção 8 (rascunho) | Aprovada em 14/12/2026 (`docs/specs/operacao.md`, O1 a O5); valores de retry e limites fixados por fonte na Etapa 7 |
+| A3 | Estimativa de volume e política de retenção | Etapa 4 | Define se o payload é guardado em toda observação ou apenas quando muda | Aprovada em 14/12/2026 como estimativa ilustrativa (`docs/specs/operacao.md`, seção 5); medir na Etapa 7 |
 | A4 | Regras de classificação nas seis áreas profissionais | Etapa 8 | O produto exige a classificação, mas não define as regras; a classificação fica fora da coleta (`docs/specs/escopo-coleta.md`, E4) | Pendente |
-| A5 | Escopo de coleta: termos de busca por fonte e filtro de abrangência (Brasil; remoto para residentes no Brasil) | Etapa 3 (especificação) e Etapa 7 | Documentado em `docs/specs/escopo-coleta.md` (E1 a E4) | Proposta aguardando aprovação |
+| A5 | Escopo de coleta: termos de busca por fonte e filtro de abrangência (Brasil; remoto para residentes no Brasil) | Etapa 3 (especificação) e Etapa 7 | Documentado em `docs/specs/escopo-coleta.md` (E1 a E4) | Aprovada em 14/12/2026 |
 
-## 3. Decisões de especificação da Etapa 3 (aguardando aprovação)
+## 3. Decisões de especificação da Etapa 3 (aprovadas em 14/12/2026)
 
-As especificações do Bloco 6 trazem decisões próprias que devem ser aprovadas antes de iniciar a Etapa 3:
+O responsável aprovou, em 14/12/2026, as decisões abaixo exatamente como propostas nos documentos:
 
 | Documento | Decisões |
 |---|---|

@@ -1,6 +1,6 @@
 # Especificação — Escopo de coleta
 
-**Status:** Proposta, **pendente de aprovação do responsável**. Resolve a decisão adicional A5 e prepara A4, sem decidi-las.
+**Status:** **Aprovada pelo responsável em 14/12/2026** (decisões E1 a E4, como propostas). Resolve a decisão adicional A5; a classificação em áreas (A4) permanece para a Etapa 8.
 **Base:** `product-definition.md` (seções 4, 5, 6 e 7).
 
 ---
@@ -80,10 +80,10 @@ Nenhum parâmetro pode conter credenciais, tokens ou dados pessoais.
 
 | Situação | Proposta | Decisão |
 |---|---|---|
-| Vaga remota sem indicação de países permitidos | Coletar e deixar a avaliação para a camada tratada | Pendente |
-| Vaga de estágio | Coletar (senioridade "estágio" consta no produto) | Pendente |
-| Vaga de liderança em dados (por exemplo, coordenação) | Coletar (senioridade "liderança" consta no produto) | Pendente |
-| Vaga que apenas cita dados (por exemplo, "conhecimento em Excel") | Não é objetivo do projeto; o filtro por termos já a reduz | Pendente |
+| Vaga remota sem indicação de países permitidos | Coletar e deixar a avaliação para a camada tratada | Aprovado |
+| Vaga de estágio | Coletar (senioridade "estágio" consta no produto) | Aprovado |
+| Vaga de liderança em dados (por exemplo, coordenação) | Coletar (senioridade "liderança" consta no produto) | Aprovado |
+| Vaga que apenas cita dados (por exemplo, "conhecimento em Excel") | Não é objetivo do projeto; o filtro por termos já a reduz | Aprovado |
 
 ---
 
