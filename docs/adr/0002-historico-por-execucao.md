@@ -23,6 +23,7 @@ Esta decisão **substitui** a decisão anterior de não criar tabela de históri
 ### Pontos a confirmar na proposta do modelo v2
 
 - Armazenar o payload completo na observação apenas quando o hash mudar (proposta para limitar o volume).
+- O detalhamento do modelo está em `docs/implementation/proposta-modelagem-dados-v2.md` (aguardando o portão G4).
 - A deduplicação **entre fontes** continua sem automação e fora desta decisão.
 
 ## Alternativas consideradas
@@ -40,4 +41,5 @@ Esta decisão **substitui** a decisão anterior de não criar tabela de históri
 
 - `docs/product/product-definition.md`, seções 7, 8 e 11
 - `docs/implementation/proposta-modelagem-dados.md`, seções 8.3 e 9
+- `docs/implementation/proposta-modelagem-dados-v2.md`
 - `docs/decisions/decisoes-pendentes.md`

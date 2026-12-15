@@ -1,6 +1,6 @@
 # Proposta de Modelagem de Dados — Radar de Vagas
 
-**Status:** Proposta (pendente de aprovação pelo responsável)  
+**Status:** Proposta v1 (implementada na migration `62166d91d15c`). A versão 2, aprovada em 14/12/2026 (G4), está em `proposta-modelagem-dados-v2.md`; até a sua aprovação este documento continua descrevendo o modelo implementado.  
 **Etapa:** 2 — Persistência e estrutura inicial do banco  
 **Tarefa:** 2.1 — Análise e proposta de modelagem  
 **Banco alvo:** PostgreSQL 18.6 (DEV nativo, `radar_vagas_dev`)

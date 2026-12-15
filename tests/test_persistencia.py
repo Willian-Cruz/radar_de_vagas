@@ -14,12 +14,13 @@ def test_modelos_importaveis():
     assert Oportunidade is not None
 
 
-def test_tres_tabelas_registradas():
-    """Os metadados da Base devem conter exatamente as três tabelas aprovadas."""
+def test_quatro_tabelas_registradas():
+    """Os metadados da Base devem conter exatamente as quatro tabelas do modelo v2."""
     nomes = sorted(Base.metadata.tables.keys())
     assert nomes == [
         "execucoes_pipeline",
         "fontes_coleta",
+        "observacoes_oportunidade",
         "oportunidades",
     ]
 
@@ -32,6 +33,7 @@ def test_colunas_tipos_e_nullability():
     assert fontes.columns["tipo"].nullable is False
     assert fontes.columns["url"].nullable is True
     assert fontes.columns["ativo"].nullable is False
+    assert fontes.columns["sintetica"].nullable is False
     assert fontes.columns["criado_em"].type.python_type is datetime
     assert fontes.columns["atualizado_em"].nullable is True
 
@@ -39,6 +41,10 @@ def test_colunas_tipos_e_nullability():
     assert execucoes.columns["id"].nullable is False
     assert execucoes.columns["fonte_coleta_id"].nullable is False
     assert execucoes.columns["status"].nullable is False
+    assert execucoes.columns["ambiente"].nullable is False
+    assert execucoes.columns["versao_codigo"].nullable is True
+    assert execucoes.columns["parametros"].nullable is True
+    assert execucoes.columns["erro_resumo"].nullable is True
     assert execucoes.columns["total_coletadas"].nullable is False
     assert execucoes.columns["total_persistidas"].nullable is False
     assert execucoes.columns["inicio_em"].type.python_type is datetime
@@ -49,7 +55,10 @@ def test_colunas_tipos_e_nullability():
     oportunidades = Base.metadata.tables["oportunidades"]
     assert oportunidades.columns["id"].nullable is False
     assert oportunidades.columns["fonte_coleta_id"].nullable is False
-    assert oportunidades.columns["execucao_id"].nullable is False
+    assert oportunidades.columns["primeira_execucao_id"].nullable is False
+    assert "execucao_id" not in oportunidades.columns
+    assert oportunidades.columns["fonte_id_externa"].nullable is False
+    assert "payload_hash" not in oportunidades.columns
     assert oportunidades.columns["empresa_nome"].nullable is True
     assert oportunidades.columns["salario"].nullable is True
     assert oportunidades.columns["payload_original"].nullable is False
@@ -57,10 +66,22 @@ def test_colunas_tipos_e_nullability():
     assert oportunidades.columns["criado_em"].type.python_type is datetime
     assert oportunidades.columns["data_publicacao"].type.python_type is date
 
+    observacoes = Base.metadata.tables["observacoes_oportunidade"]
+    for coluna in ("oportunidade_id", "execucao_id", "fonte_coleta_id"):
+        assert observacoes.columns[coluna].nullable is False
+    assert observacoes.columns["payload_hash"].nullable is False
+    assert observacoes.columns["payload_original"].nullable is True
+    assert observacoes.columns["observado_em"].type.python_type is datetime
+
 
 def test_chaves_primarias():
     """Cada tabela deve possuir PK na coluna id."""
-    for tabela in ("fontes_coleta", "execucoes_pipeline", "oportunidades"):
+    for tabela in (
+        "fontes_coleta",
+        "execucoes_pipeline",
+        "oportunidades",
+        "observacoes_oportunidade",
+    ):
         pk_cols = [c.name for c in Base.metadata.tables[tabela].primary_key.columns]
         assert pk_cols == ["id"]
 
@@ -70,7 +91,7 @@ def test_chaves_estrangeiras():
 
     A validação física do banco DEV confirmou:
     - oportunidades.fonte_coleta_id -> fontes_coleta(id)
-    - oportunidades (execucao_id, fonte_coleta_id) -> execucoes_pipeline(id, fonte_coleta_id)
+    - oportunidades (primeira_execucao_id, fonte_coleta_id) -> execucoes_pipeline(id, fonte_coleta_id)
 
     A FK de ExecucaoPipeline é validada separadamente em test_fk_execucao_pipeline_nomeada.
     """
@@ -88,10 +109,22 @@ def test_chaves_estrangeiras():
         c
         for c in oportunidades.constraints
         if c.__class__.__name__ == "ForeignKeyConstraint"
-        and set(c.columns.keys()) == {"execucao_id", "fonte_coleta_id"}
+        and set(c.columns.keys()) == {"primeira_execucao_id", "fonte_coleta_id"}
     ]
     assert len(fks_compostas) == 1
-    assert fks_compostas[0].name == "fk_oportunidades_execucao_fonte"
+    assert fks_compostas[0].name == "fk_oportunidades_primeira_execucao_fonte"
+
+    # Observações: FKs compostas para a oportunidade e para a execução
+    observacoes = Base.metadata.tables["observacoes_oportunidade"]
+    nomes_fk = {
+        c.name
+        for c in observacoes.constraints
+        if c.__class__.__name__ == "ForeignKeyConstraint"
+    }
+    assert nomes_fk == {
+        "fk_observacoes_oportunidade_oportunidade_fonte",
+        "fk_observacoes_oportunidade_execucao_fonte",
+    }
 
 
 def test_unique_e_checks():
@@ -126,13 +159,20 @@ def test_unique_e_checks():
     ]
     assert len(check_tipo) == 1
 
-    # CHECK em execucoes_pipeline.status
-    check_status = [
-        c
+    # CHECKs em execucoes_pipeline (status, ambiente, coerência temporal,
+    # contadores e invariante status/fim_em)
+    nomes_checks = {
+        c.name
         for c in execucoes.constraints
         if c.__class__.__name__ == "CheckConstraint"
-    ]
-    assert len(check_status) == 1
+    }
+    assert nomes_checks == {
+        "ck_execucoes_pipeline_status",
+        "ck_execucoes_pipeline_ambiente",
+        "ck_execucoes_pipeline_fim_apos_inicio",
+        "ck_execucoes_pipeline_persistidas_ate_coletadas",
+        "ck_execucoes_pipeline_status_fim",
+    }
 
     # CHECK em oportunidades.ciclo_vida
     check_ciclo = [
@@ -141,6 +181,25 @@ def test_unique_e_checks():
         if c.__class__.__name__ == "CheckConstraint"
     ]
     assert len(check_ciclo) == 1
+
+    # Identidade técnica da oportunidade dentro da fonte
+    identidade = [
+        c
+        for c in oportunidades.constraints
+        if c.__class__.__name__ == "UniqueConstraint"
+        and set(c.columns.keys()) == {"fonte_coleta_id", "fonte_id_externa"}
+    ]
+    assert len(identidade) == 1
+
+    # Uma observação por oportunidade e execução
+    observacoes = Base.metadata.tables["observacoes_oportunidade"]
+    unica_observacao = [
+        c
+        for c in observacoes.constraints
+        if c.__class__.__name__ == "UniqueConstraint"
+        and set(c.columns.keys()) == {"oportunidade_id", "execucao_id"}
+    ]
+    assert len(unica_observacao) == 1
 
     # UniqueConstraint nomeado em execucoes_pipeline (id, fonte_coleta_id)
     unique_composta_nomeada = [
@@ -175,7 +234,7 @@ def test_nao_existe_check_modalidade_senioridade():
 
 
 def test_indices_declarados():
-    """Os três índices aprovados devem estar declarados nos modelos."""
+    """Os índices aprovados devem estar declarados nos modelos."""
     execucoes = Base.metadata.tables["execucoes_pipeline"]
     oportunidades = Base.metadata.tables["oportunidades"]
 
@@ -200,10 +259,19 @@ def test_indices_declarados():
     idx_oportunidades_execucao = [
         i
         for i in oportunidades.indexes
-        if i.name == "ix_oportunidades_execucao_id"
-        and set(i.columns.keys()) == {"execucao_id"}
+        if i.name == "ix_oportunidades_primeira_execucao_id"
+        and set(i.columns.keys()) == {"primeira_execucao_id"}
     ]
     assert len(idx_oportunidades_execucao) == 1
+
+    observacoes = Base.metadata.tables["observacoes_oportunidade"]
+    idx_observacoes = [
+        i
+        for i in observacoes.indexes
+        if i.name == "ix_observacoes_oportunidade_execucao_id"
+        and set(i.columns.keys()) == {"execucao_id"}
+    ]
+    assert len(idx_observacoes) == 1
 
 
 def test_indices_aprovados_validacao_fisica():

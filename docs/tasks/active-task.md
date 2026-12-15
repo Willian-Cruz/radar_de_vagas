@@ -2,7 +2,7 @@
 
 **Status:** Em andamento  
 **Etapa:** Etapa 2 — Persistência e estrutura inicial do banco (correções pós-auditoria)  
-**Tarefa atual:** Bloco 3 — Segurança de ambiente (plano de correção da auditoria)  
+**Tarefa atual:** Bloco 4 — Modelo v2, passo 2: implementação (plano de correção da auditoria)  
 **Responsável pelas decisões:** Responsável pelo projeto
 
 ---
@@ -18,8 +18,8 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 | 0. Saneamento Git e baseline | `chore/saneamento-docs` | Documentação ajustada; baseline aprovado em 14/12/2026; commitado em `a9ba764` (junto com o Bloco 1) |
 | 1. Documentação de decisões e governança | `docs/governanca-decisoes` | Documentos criados; ADRs aprovados em 14/12/2026 (G2); commitado em `a9ba764` |
 | 2. Ferramental e CI | `chore/tooling-ci` | Commitado em `ab30fac`; CI ainda não executado no GitHub |
-| 3. Segurança de ambiente | `feat/seguranca-ambiente` | Implementado e validado no banco de teste; aguardando revisão e commit |
-| 4. Modelo v2 | `feat/modelo-v2` | Não iniciado |
+| 3. Segurança de ambiente | `feat/seguranca-ambiente` | Commitado em `9cc6512`; validado no banco de teste |
+| 4. Modelo v2 | `feat/modelo-v2` | Proposta aprovada (G4); modelos e migration `5737f35a0ea1` implementados e validados no banco de teste; aguardando revisão e commit. DEV não alterado |
 | 5. Testes de integração reais | `test/integracao-persistencia` | Não iniciado |
 | 6. Especificações para a Etapa 3 | `docs/specs-etapa-3` | Não iniciado |
 | 7. Limpeza menor | `chore/limpeza` | Não iniciado |
@@ -35,13 +35,13 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 ## 2. Situação atual
 
 **Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`)  
-**Branch de trabalho:** `feat/seguranca-ambiente` (criada a partir de `chore/tooling-ci`, que contém os commits dos Blocos 0 a 2)  
+**Branch de trabalho:** `feat/modelo-v2` (criada a partir de `feat/seguranca-ambiente`; a cadeia de branches contém os commits dos Blocos 0 a 3)  
 **Commit de referência:** `ab30fac` — `chore: adiciona ferramental, CI e atualiza README e tarefa ativa` (base: `2110df7`)
 
 ### Estado do Git
 
-- Commits autorizados pelo responsável em 14/12/2026, na branch `chore/tooling-ci`: `e68fa98` (Etapa 2, persistência), `a9ba764` (baseline, remoção das menções ao Docker, ADRs e governança) e `ab30fac` (ferramental, CI, README e tarefa ativa).
-- Nenhum push realizado; a branch ainda não existe no remoto.
+- Commits autorizados pelo responsável em 14/12/2026: `e68fa98` (Etapa 2, persistência), `a9ba764` (baseline, remoção das menções ao Docker, ADRs e governança) e `ab30fac` (ferramental, CI, README e tarefa ativa), na branch `chore/tooling-ci`; `9cc6512` (Bloco 3, `APP_ENV` e trava de PROD), na branch `feat/seguranca-ambiente`.
+- Nenhum push realizado; as branches ainda não existem no remoto.
 - As branches `chore/saneamento-docs` e `docs/governanca-decisoes` permanecem em `2110df7`, sem commits próprios (o trabalho dos Blocos 0 e 1 foi commitado na branch `chore/tooling-ci`).
 - `README.md`, `docs/tasks/active-task.md`, `docs/implementation/implementation-baseline.md` e `docs/implementation/implementation-roadmap.md` estão modificados localmente.
 
@@ -223,7 +223,7 @@ Nenhuma configuração de PROD foi realizada.
 
 ## 9. Bloco 3 — Segurança de ambiente
 
-**Status:** Implementado e validado no banco de teste; aguardando revisão e commit. O banco DEV não foi tocado.
+**Status:** Concluído e commitado em `9cc6512`. O banco DEV não foi tocado.
 
 ### Autorização (G3)
 
@@ -258,13 +258,49 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 - O workflow de CI não foi executado no GitHub.
 - Nenhum teste de integração real (INSERT e SELECT) existe ainda; é o Bloco 5.
 
-## 10. Próxima ação
+## 10. Bloco 4 — Modelo v2
 
-Aguardar a revisão do Bloco 3, a autorização para commit e para push e pull request. Em seguida, o Bloco 4 começa pela proposta do modelo v2 em documento (portão G4), sem código. Não iniciar a Etapa 3.
+**Status:** Proposta aprovada pelo responsável em 14/12/2026 (G4, as 8 decisões como recomendadas). Implementação concluída e validada no banco de teste; aguardando revisão e commit. **A migration não foi aplicada no banco DEV.**
+
+### Realizado
+
+- [x] `docs/implementation/proposta-modelagem-dados-v2.md` aprovada (v1 e ADR-0002 apontam para ela).
+- [x] `app/db/base.py`: `naming_convention` (`pk`, `uq`, `fk`, `ix`); constraints CHECK e FKs compostas seguem com nomes explícitos.
+- [x] `app/db/models.py`: quatro modelos (novo `ObservacaoOportunidade`); `sintetica`; `ambiente`, `versao_codigo`, `parametros`, `erro_resumo`, `status` com `em_execucao` e CHECKs de coerência; `primeira_execucao_id`; `fonte_id_externa` obrigatório; `UNIQUE` de identidade e `UNIQUE (id, fonte_coleta_id)`; `onupdate=func.now()` em `atualizado_em`; `server_default` com `func.now()` no lugar do texto `"now()"`.
+- [x] Migration `5737f35a0ea1` (encadeada em `62166d91d15c`, que não foi alterada), com `downgrade`.
+- [x] `tests/test_persistencia.py` ajustado ao novo conjunto de tabelas, colunas, constraints e índices.
+
+### Validações executadas (banco de teste `radar_vagas_test`)
+
+- `ruff check .`: sem erros. `pytest -q`: 31 passaram.
+- Contagem de linhas antes de aplicar: `execucoes_pipeline` 0 e `oportunidades` 0 (pré-condição atendida).
+- `alembic upgrade head`, `alembic check` ("No new upgrade operations detected"), `alembic downgrade -1` (volta às três tabelas e à revisão `62166d91d15c`), `alembic upgrade head` e `alembic current` (`5737f35a0ea1 (head)`).
+- Estrutura física conferida em `pg_constraint` e `pg_indexes`: 4 tabelas, PKs, FKs compostas, UNIQUEs, CHECKs e índices esperados.
+- Teste de comportamento em transação com rollback (script no diretório temporário da sessão, banco restaurado a 0 linhas): observação válida aceita; observação duplicada na mesma execução, execução de outra fonte, hash inválido, identidade duplicada, `fonte_id_externa` nulo, oportunidade apontando para execução de outra fonte, `em_execucao` com `fim_em`, `total_persistidas > total_coletadas` e ambiente inválido foram rejeitados.
+
+### Observações
+
+- No PostgreSQL 18 a constraint NOT NULL da coluna renomeada ainda se chama `oportunidades_execucao_id_not_null` (nome interno, sem efeito funcional).
+- `alembic.ini` possui hook pós-geração que chama `black`, não instalado; a revisão é criada mesmo assim, com aviso de falha.
+
+### Não validado
+
+- Aplicação da migration no banco DEV (exige autorização específica; contagem de linhas deve ser conferida antes).
+- Execução do workflow de CI no GitHub.
+- Testes de integração automatizados (INSERT, SELECT e rejeições como testes Pytest): são o Bloco 5. As verificações de comportamento acima foram feitas por script SQL manual.
+
+### Pendente
+
+- [ ] Revisão e autorização de commit.
+- [ ] Autorização para aplicar a migration no DEV.
+
+## 11. Próxima ação
+
+Aguardar a revisão do Bloco 4 e a autorização para commit e para aplicar a migration no DEV. Em seguida, Bloco 5 (testes de integração reais). Não iniciar a Etapa 3.
 
 ---
 
-## 11. Histórico de atualização
+## 12. Histórico de atualização
 
 | Data | Atualização |
 |---|---|
@@ -281,3 +317,5 @@ Aguardar a revisão do Bloco 3, a autorização para commit e para push e pull r
 | 14/12/2026 | ADRs 0001 a 0004 aprovados. Bloco 2 iniciado na branch `chore/tooling-ci`: `pyproject.toml`, requirements separados, workflow de CI e `.gitattributes`. |
 | 14/12/2026 | Commits autorizados e realizados na branch `chore/tooling-ci`: `e68fa98`, `a9ba764` e `ab30fac`. Sem push. |
 | 14/12/2026 | Bloco 3 na branch `feat/seguranca-ambiente`: `APP_ENV` obrigatório e trava de PROD (ADR-0004), banco `radar_vagas_test` criado com autorização (G3), 31 testes e alembic validados no banco de teste. DEV não alterado. |
+| 14/12/2026 | Bloco 3 commitado (`9cc6512`). Bloco 4 iniciado na branch `feat/modelo-v2`: proposta do modelo v2 redigida em `proposta-modelagem-dados-v2.md`, aguardando o G4. |
+| 14/12/2026 | Proposta do modelo v2 aprovada (G4). Modelos e migration `5737f35a0ea1` implementados e validados no banco de teste (upgrade, check, downgrade, upgrade e teste de comportamento com rollback). DEV não alterado. |
