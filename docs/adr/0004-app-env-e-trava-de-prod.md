@@ -14,7 +14,8 @@ Introduzir a variável `APP_ENV`, com valores `dev`, `test` e `prod`:
 
 - **Obrigatória e sem valor padrão.** Se ausente ou inválida, a aplicação recusa iniciar.
 - A construção da URL do banco verifica que o nome do banco corresponde ao ambiente (`radar_vagas_dev` para `dev`, `radar_vagas_test` para `test`).
-- Para `prod`, a aplicação exige uma confirmação explícita adicional (variável dedicada) e nunca executa migrations sem ela.
+- Para `prod`, a aplicação exige a confirmação explícita `APP_CONFIRMA_PROD=sim` e nunca executa migrations sem ela. O banco de PROD deve se chamar `radar_vagas_prod` (nome convencionado; a infraestrutura de PROD segue pendente).
+- Cada ambiente carrega seu arquivo: `.env` (dev) e `.env.test` (test). Variáveis já definidas no processo têm precedência. `prod` não carrega arquivo.
 - O `alembic/env.py` utiliza a mesma validação.
 
 ## Alternativas consideradas

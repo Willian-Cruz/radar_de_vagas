@@ -16,13 +16,13 @@ jobs:
       postgres:
         image: postgres:18
         env:
-          POSTGRES_USER: radar_vagas_ci
+          POSTGRES_USER: radar_vagas_test
           POSTGRES_PASSWORD: senha_ficticia_ci
-          POSTGRES_DB: radar_vagas_ci
+          POSTGRES_DB: radar_vagas_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U radar_vagas_ci -d radar_vagas_ci"
+          --health-cmd "pg_isready -U radar_vagas_test -d radar_vagas_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -30,10 +30,11 @@ jobs:
     # Valores inteiramente fictícios, válidos apenas para o banco efêmero deste job.
     # Nenhuma credencial real ou de PROD é utilizada.
     env:
+      APP_ENV: test
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
-      POSTGRES_DB: radar_vagas_ci
-      POSTGRES_USER: radar_vagas_ci
+      POSTGRES_DB: radar_vagas_test
+      POSTGRES_USER: radar_vagas_test
       POSTGRES_PASSWORD: senha_ficticia_ci
 
     steps:

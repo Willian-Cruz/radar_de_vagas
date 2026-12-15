@@ -22,8 +22,10 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Define a URL de conexão a partir da configuração da aplicação (não expõe credenciais)
-config.set_main_option("sqlalchemy.url", get_database_url())
+# Define a URL de conexão a partir da configuração da aplicação (não expõe credenciais).
+# get_database_url valida APP_ENV e recusa PROD sem confirmação explícita (ADR-0004).
+# O "%" é escapado porque o configparser do Alembic interpreta "%" como interpolação.
+config.set_main_option("sqlalchemy.url", get_database_url().replace("%", "%%"))
 
 # Adiciona os metadados da Base para suporte a autogeração
 target_metadata = Base.metadata

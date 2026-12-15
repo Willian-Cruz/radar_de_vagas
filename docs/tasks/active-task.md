@@ -2,7 +2,7 @@
 
 **Status:** Em andamento  
 **Etapa:** Etapa 2 — Persistência e estrutura inicial do banco (correções pós-auditoria)  
-**Tarefa atual:** Bloco 2 — Ferramental e CI (plano de correção da auditoria)  
+**Tarefa atual:** Bloco 3 — Segurança de ambiente (plano de correção da auditoria)  
 **Responsável pelas decisões:** Responsável pelo projeto
 
 ---
@@ -15,10 +15,10 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 
 | Bloco | Branch | Situação |
 |---|---|---|
-| 0. Saneamento Git e baseline | `chore/saneamento-docs` | Documentação ajustada; baseline aprovado pelo responsável em 14/12/2026; commit pendente |
-| 1. Documentação de decisões e governança | `docs/governanca-decisoes` | Documentos criados; ADRs aprovados em 14/12/2026 (G2); commit pendente |
-| 2. Ferramental e CI | `chore/tooling-ci` | Em andamento (arquivos criados; CI ainda não executado no GitHub) |
-| 3. Segurança de ambiente | `feat/seguranca-ambiente` | Não iniciado |
+| 0. Saneamento Git e baseline | `chore/saneamento-docs` | Documentação ajustada; baseline aprovado em 14/12/2026; commitado em `a9ba764` (junto com o Bloco 1) |
+| 1. Documentação de decisões e governança | `docs/governanca-decisoes` | Documentos criados; ADRs aprovados em 14/12/2026 (G2); commitado em `a9ba764` |
+| 2. Ferramental e CI | `chore/tooling-ci` | Commitado em `ab30fac`; CI ainda não executado no GitHub |
+| 3. Segurança de ambiente | `feat/seguranca-ambiente` | Implementado e validado no banco de teste; aguardando revisão e commit |
 | 4. Modelo v2 | `feat/modelo-v2` | Não iniciado |
 | 5. Testes de integração reais | `test/integracao-persistencia` | Não iniciado |
 | 6. Especificações para a Etapa 3 | `docs/specs-etapa-3` | Não iniciado |
@@ -35,13 +35,14 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 ## 2. Situação atual
 
 **Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`)  
-**Branch de trabalho:** `chore/tooling-ci` (criada a partir de `docs/governanca-decisoes`; as alterações dos Blocos 0 a 2 continuam não commitadas)  
-**Commit de referência:** `2110df7` — `docs: ajustes na documentação`
+**Branch de trabalho:** `feat/seguranca-ambiente` (criada a partir de `chore/tooling-ci`, que contém os commits dos Blocos 0 a 2)  
+**Commit de referência:** `ab30fac` — `chore: adiciona ferramental, CI e atualiza README e tarefa ativa` (base: `2110df7`)
 
 ### Estado do Git
 
-- Nenhum commit ou push realizado nesta tarefa.
-- Alterações da Etapa 2 (`app/`, `alembic/`, `alembic.ini`, `tests/`, `requirements.txt`, `.env.example`, `docs/implementation/proposta-modelagem-dados.md`) continuam não rastreadas, aguardando autorização para commit.
+- Commits autorizados pelo responsável em 14/12/2026, na branch `chore/tooling-ci`: `e68fa98` (Etapa 2, persistência), `a9ba764` (baseline, remoção das menções ao Docker, ADRs e governança) e `ab30fac` (ferramental, CI, README e tarefa ativa).
+- Nenhum push realizado; a branch ainda não existe no remoto.
+- As branches `chore/saneamento-docs` e `docs/governanca-decisoes` permanecem em `2110df7`, sem commits próprios (o trabalho dos Blocos 0 e 1 foi commitado na branch `chore/tooling-ci`).
 - `README.md`, `docs/tasks/active-task.md`, `docs/implementation/implementation-baseline.md` e `docs/implementation/implementation-roadmap.md` estão modificados localmente.
 
 ### Estrutura documental
@@ -76,7 +77,7 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 
 - [x] Aprovação do responsável sobre o texto restaurado do baseline (portão G1), em 14/12/2026.
 - [ ] Registro formal da aprovação da modelagem em `proposta-modelagem-dados.md` (o responsável ainda não confirmou a aprovação).
-- [ ] Autorização para commitar a Etapa 2 e este bloco.
+- [x] Autorização para commitar a Etapa 2 e os Blocos 0 a 2, concedida em 14/12/2026.
 
 ### Não validado
 
@@ -171,7 +172,7 @@ Nenhuma configuração de PROD foi realizada.
 - Não há distinção entre dado sintético e real no modelo.
 - `execucoes_pipeline` só consegue registrar a execução no fim (sem status `em_execucao`).
 - `oportunidades` não tem chave de identidade por fonte nem histórico por execução.
-- `APP_ENV` e trava contra PROD não existem.
+- ~~`APP_ENV` e trava contra PROD não existem.~~ Resolvido no Bloco 3 (ver seção 9).
 - Ausência de `pyproject.toml`, CI e `naming_convention` nos metadados.
 
 ---
@@ -220,13 +221,50 @@ Nenhuma configuração de PROD foi realizada.
 - `alembic upgrade head` e `alembic check` contra um banco real.
 - Instalação limpa a partir de `requirements-dev.txt` em um ambiente virtual novo.
 
-## 9. Próxima ação
+## 9. Bloco 3 — Segurança de ambiente
 
-Aguardar a revisão do Bloco 2 e a autorização para commitar a Etapa 2 e os Blocos 0 a 2. Em seguida, iniciar o Bloco 3 (segurança de ambiente), que inclui o portão G3 (autorização para criar o banco de teste). Não iniciar a Etapa 3.
+**Status:** Implementado e validado no banco de teste; aguardando revisão e commit. O banco DEV não foi tocado.
+
+### Autorização (G3)
+
+O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de teste. Foram criados o role `radar_vagas_test` (sem superusuário, sem `CREATEDB` e sem `CREATEROLE`) e o banco `radar_vagas_test`, de sua propriedade. A senha foi gerada aleatoriamente e gravada apenas em `.env.test` (ignorado pelo Git); ela não foi exibida.
+
+### Realizado
+
+- [x] `app/db/config.py` reescrito conforme o ADR-0004:
+  - `APP_ENV` (`dev`, `test`, `prod`) obrigatório e sem valor padrão.
+  - O banco precisa corresponder ao ambiente (`radar_vagas_dev`, `radar_vagas_test`, `radar_vagas_prod`).
+  - `prod` exige `APP_CONFIRMA_PROD=sim`.
+  - `POSTGRES_DB`, `POSTGRES_USER` e `POSTGRES_PASSWORD` passaram a ser obrigatórios (antes havia valores padrão de DEV).
+  - O carregamento do `.env` deixou de ser efeito colateral de importação: `carregar_env()` é chamado de forma explícita por `get_database_url()`; carrega `.env` (dev) ou `.env.test` (test) e nada em `prod`.
+  - A URL é montada com `sqlalchemy.engine.URL`, que codifica caracteres especiais da senha.
+  - As mensagens de erro não incluem credenciais.
+- [x] `alembic/env.py`: usa a mesma validação e escapa `%` antes de `set_main_option`.
+- [x] `tests/conftest.py`: força `APP_ENV=test` em todos os testes.
+- [x] `tests/test_config_ambiente.py`: 20 testes de validação (ausente, inválido, incompatível, prod sem confirmação, variáveis obrigatórias, porta, senha com caracteres especiais, erro sem senha).
+- [x] `.env.example` (com `APP_ENV=dev`), novo `.env.test.example`, `.gitignore` e README documentando os ambientes e a criação do banco de teste.
+- [x] CI ajustado: `APP_ENV=test` e banco `radar_vagas_test`.
+
+### Validações executadas
+
+- `ruff check .`: sem erros.
+- `pytest -q`: 31 passaram (11 anteriores e 20 novos).
+- Guardas, via `alembic current` sem acesso ao banco: sem `APP_ENV` recusa; `prod` sem as variáveis recusa; `prod` sem `APP_CONFIRMA_PROD` recusa.
+- Banco de teste: `alembic upgrade head`, `alembic check` ("No new upgrade operations detected"), `alembic downgrade -1`, `alembic upgrade head` e `alembic current` (`62166d91d15c (head)`); tabelas conferidas: `alembic_version`, `execucoes_pipeline`, `fontes_coleta`, `oportunidades`.
+
+### Não validado
+
+- Banco DEV: não foi consultado nem alterado. O `.env` local do responsável **não contém `APP_ENV`**; para usar o Alembic e a aplicação em DEV é preciso acrescentar a linha `APP_ENV=dev` a esse arquivo.
+- O workflow de CI não foi executado no GitHub.
+- Nenhum teste de integração real (INSERT e SELECT) existe ainda; é o Bloco 5.
+
+## 10. Próxima ação
+
+Aguardar a revisão do Bloco 3, a autorização para commit e para push e pull request. Em seguida, o Bloco 4 começa pela proposta do modelo v2 em documento (portão G4), sem código. Não iniciar a Etapa 3.
 
 ---
 
-## 10. Histórico de atualização
+## 11. Histórico de atualização
 
 | Data | Atualização |
 |---|---|
@@ -241,3 +279,5 @@ Aguardar a revisão do Bloco 2 e a autorização para commitar a Etapa 2 e os Bl
 | 14/12/2026 | Bloco 0 iniciado na branch `chore/saneamento-docs`: documentação alinhada ao PostgreSQL nativo, baseline completado em rascunho proposto, `active-task.md` reorganizado. |
 | 14/12/2026 | Baseline aprovado pelo responsável. Bloco 1 iniciado na branch `docs/governanca-decisoes`: ADRs 0001 a 0004 (Proposto), decisões pendentes, cadastro de fontes, diretrizes de dados pessoais, nova Etapa 10 (dbt) no roadmap e README alinhado. |
 | 14/12/2026 | ADRs 0001 a 0004 aprovados. Bloco 2 iniciado na branch `chore/tooling-ci`: `pyproject.toml`, requirements separados, workflow de CI e `.gitattributes`. |
+| 14/12/2026 | Commits autorizados e realizados na branch `chore/tooling-ci`: `e68fa98`, `a9ba764` e `ab30fac`. Sem push. |
+| 14/12/2026 | Bloco 3 na branch `feat/seguranca-ambiente`: `APP_ENV` obrigatório e trava de PROD (ADR-0004), banco `radar_vagas_test` criado com autorização (G3), 31 testes e alembic validados no banco de teste. DEV não alterado. |

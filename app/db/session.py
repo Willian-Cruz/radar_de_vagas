@@ -7,10 +7,10 @@ from .config import get_database_url
 
 
 def create_db_engine(echo: bool = False):
-    """Cria o engine SQLAlchemy conectado ao banco DEV.
+    """Cria o engine SQLAlchemy conectado ao banco do ambiente atual.
 
-    A URL de conexão é obtida exclusivamente das variáveis de ambiente.
-    Senhas nunca são impressas nos logs.
+    O ambiente (APP_ENV) e a URL de conexão são validados por
+    ``get_database_url``. Senhas nunca são impressas nos logs.
     """
     database_url = get_database_url()
     return create_engine(database_url, echo=echo)

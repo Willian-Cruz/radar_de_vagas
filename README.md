@@ -148,7 +148,7 @@ Copie o modelo e preencha com as credenciais do ambiente DEV:
 Copy-Item .env.example .env
 ```
 
-O arquivo `.env.example` contém valores inteiramente fictícios e é versionado. O arquivo `.env` real não é versionado (consta no `.gitignore`). Não exiba senhas em logs nem as registre no Git.
+O arquivo `.env.example` contém valores inteiramente fictícios e é versionado e inclui `APP_ENV=dev`; se o seu `.env` for anterior a essa variável, acrescente a linha `APP_ENV=dev`. O arquivo `.env` real não é versionado (consta no `.gitignore`). Não exiba senhas em logs nem as registre no Git.
 
 ### 5. Instalação das dependências
 
@@ -204,6 +204,35 @@ Stop-Service postgresql-x64-18
 ```
 
 Não execute operações destrutivas (exclusão de bancos, usuários ou volumes) sem autorização.
+
+### 8. Ambientes (`APP_ENV`) e banco de teste
+
+A variável `APP_ENV` é **obrigatória e não tem valor padrão**. Valores aceitos: `dev`, `test` e `prod`. Se estiver ausente ou inválida, a aplicação e o Alembic recusam iniciar.
+
+| `APP_ENV` | Banco exigido | Arquivo carregado | Observações |
+|---|---|---|---|
+| `dev` | `radar_vagas_dev` | `.env` | O `.env` deve conter `APP_ENV=dev` (veja `.env.example`). |
+| `test` | `radar_vagas_test` | `.env.test` | Usado pelo Pytest, que força `APP_ENV=test`. |
+| `prod` | `radar_vagas_prod` | nenhum | As variáveis vêm do servidor; exige `APP_CONFIRMA_PROD=sim`. |
+
+Se o banco informado não corresponder ao ambiente (por exemplo, `radar_vagas_dev` com `APP_ENV=test`), a conexão é recusada. Variáveis já definidas no processo têm precedência sobre os arquivos.
+
+Para criar o banco de teste (independente de DEV), conecte como administrador local:
+
+```powershell
+psql -h localhost -p 5432 -U postgres -d postgres -c "CREATE ROLE radar_vagas_test LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '<senha>';"
+psql -h localhost -p 5432 -U postgres -d postgres -c "CREATE DATABASE radar_vagas_test OWNER radar_vagas_test;"
+psql -h localhost -p 5432 -U postgres -d radar_vagas_test -c "GRANT CONNECT ON DATABASE radar_vagas_test TO radar_vagas_test; GRANT USAGE, CREATE ON SCHEMA public TO radar_vagas_test;"
+Copy-Item .env.test.example .env.test
+```
+
+Ajuste a senha em `.env.test` (não versionado). Para aplicar as migrations no banco de teste:
+
+```powershell
+$env:APP_ENV = "test"
+alembic upgrade head
+alembic check
+```
 
 ---
 
