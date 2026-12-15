@@ -2,7 +2,7 @@
 
 **Status:** Em andamento  
 **Etapa:** Etapa 2 — Persistência e estrutura inicial do banco (correções pós-auditoria)  
-**Tarefa atual:** Bloco 4 — Modelo v2, passo 2: implementação (plano de correção da auditoria)  
+**Tarefa atual:** Bloco 5 — Testes de integração reais (plano de correção da auditoria)  
 **Responsável pelas decisões:** Responsável pelo projeto
 
 ---
@@ -19,8 +19,8 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 | 1. Documentação de decisões e governança | `docs/governanca-decisoes` | Documentos criados; ADRs aprovados em 14/12/2026 (G2); commitado em `a9ba764` |
 | 2. Ferramental e CI | `chore/tooling-ci` | Commitado em `ab30fac`; CI ainda não executado no GitHub |
 | 3. Segurança de ambiente | `feat/seguranca-ambiente` | Commitado em `9cc6512`; validado no banco de teste |
-| 4. Modelo v2 | `feat/modelo-v2` | Proposta aprovada (G4); modelos e migration `5737f35a0ea1` implementados e validados no banco de teste; aguardando revisão e commit. DEV não alterado |
-| 5. Testes de integração reais | `test/integracao-persistencia` | Não iniciado |
+| 4. Modelo v2 | `feat/modelo-v2` | Commitado em `332a70d` (migration `5737f35a0ea1`); validado no banco de teste; **não aplicado no DEV** |
+| 5. Testes de integração reais | `test/integracao-persistencia` | Implementado e validado; aguardando revisão e commit |
 | 6. Especificações para a Etapa 3 | `docs/specs-etapa-3` | Não iniciado |
 | 7. Limpeza menor | `chore/limpeza` | Não iniciado |
 
@@ -35,7 +35,7 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 ## 2. Situação atual
 
 **Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`)  
-**Branch de trabalho:** `feat/modelo-v2` (criada a partir de `feat/seguranca-ambiente`; a cadeia de branches contém os commits dos Blocos 0 a 3)  
+**Branch de trabalho:** `test/integracao-persistencia` (criada a partir de `feat/modelo-v2`; a cadeia de branches contém os commits dos Blocos 0 a 4)  
 **Commit de referência:** `ab30fac` — `chore: adiciona ferramental, CI e atualiza README e tarefa ativa` (base: `2110df7`)
 
 ### Estado do Git
@@ -260,7 +260,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 10. Bloco 4 — Modelo v2
 
-**Status:** Proposta aprovada pelo responsável em 14/12/2026 (G4, as 8 decisões como recomendadas). Implementação concluída e validada no banco de teste; aguardando revisão e commit. **A migration não foi aplicada no banco DEV.**
+**Status:** Concluído e commitado em `332a70d`. Proposta aprovada pelo responsável em 14/12/2026 (G4). **A migration não foi aplicada no banco DEV.**
 
 ### Realizado
 
@@ -287,20 +287,53 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 - Aplicação da migration no banco DEV (exige autorização específica; contagem de linhas deve ser conferida antes).
 - Execução do workflow de CI no GitHub.
-- Testes de integração automatizados (INSERT, SELECT e rejeições como testes Pytest): são o Bloco 5. As verificações de comportamento acima foram feitas por script SQL manual.
+- Testes de integração automatizados: implementados no Bloco 5 (seção 11). As verificações de comportamento acima foram feitas por script SQL manual.
+
+### Pendente
+
+- [x] Revisão e autorização de commit (`332a70d`).
+- [ ] Autorização para aplicar a migration no DEV.
+
+## 11. Bloco 5 — Testes de integração reais
+
+**Status:** Implementado e validado no banco de teste; aguardando revisão e commit.
+
+### Realizado
+
+- [x] `tests/integration/` com `conftest.py` (engine de sessão que recusa qualquer banco diferente de `radar_vagas_test`, executa `alembic upgrade head` uma vez e fornece uma sessão em transação externa com rollback por teste, usando savepoints), `helpers.py` (fábricas de dados sintéticos e o gerenciador `violacao`, que confere o nome da constraint ou da coluna violada) e três módulos de teste.
+- [x] 56 testes de integração, marcados com `integration`:
+  - ambiente: conexão no banco de teste, usuário sem superusuário, schema na revisão mais recente, quatro tabelas e tabelas vazias ao início;
+  - fontes e execuções: valores padrão, `sintetica`, `onupdate`, status, ambiente, coerência temporal, contadores, invariante `status`/`fim_em`, FKs e exclusão protegida;
+  - oportunidades e observações: campos ausentes como `NULL`, arrays e JSONB, `ciclo_vida`, identidade técnica, FK composta para a execução e para a fonte, hash inválido, observação única por execução, exclusão protegida e a regra documentada de reconstrução do payload.
+- [x] Removidos os dois testes que não verificavam comportamento (`test_modelos_importaveis` e `test_indices_aprovados_validacao_fisica`) e os imports que ficaram sem uso.
+- [x] README descreve a separação entre testes unitários e de integração.
+
+### Validações executadas
+
+- `ruff check .`: sem erros.
+- `pytest -q`: 85 passaram (29 unitários e 56 de integração).
+- `pytest -m integration`: 56 passaram; `pytest -m "not integration"`: 29 passaram.
+- Contagem de linhas nas quatro tabelas do banco de teste após as execuções: 0, 0, 0 e 0.
+- Guarda: com `POSTGRES_DB=radar_vagas_dev` e `APP_ENV=test`, os testes de integração falham no setup (a configuração recusa o banco).
+- Teste de mutação: trocar o nome esperado de uma constraint em uma cópia temporária do teste faz o teste falhar (a cópia foi removida).
+
+### Não validado
+
+- Execução no CI do GitHub (o workflow roda `alembic upgrade head`, `alembic check` e `pytest -q` com um PostgreSQL efêmero e as variáveis de teste).
+- Banco DEV: não utilizado nos testes.
+- Concorrência e carga: fora do escopo.
 
 ### Pendente
 
 - [ ] Revisão e autorização de commit.
-- [ ] Autorização para aplicar a migration no DEV.
 
-## 11. Próxima ação
+## 12. Próxima ação
 
-Aguardar a revisão do Bloco 4 e a autorização para commit e para aplicar a migration no DEV. Em seguida, Bloco 5 (testes de integração reais). Não iniciar a Etapa 3.
+Aguardar a revisão do Bloco 5 e a autorização para commit. Em seguida, Bloco 6 (especificações para a Etapa 3, só documentos) e Bloco 7 (limpeza menor). A aplicação da migration no DEV segue pendente de autorização. Não iniciar a Etapa 3.
 
 ---
 
-## 12. Histórico de atualização
+## 13. Histórico de atualização
 
 | Data | Atualização |
 |---|---|
@@ -319,3 +352,4 @@ Aguardar a revisão do Bloco 4 e a autorização para commit e para aplicar a mi
 | 14/12/2026 | Bloco 3 na branch `feat/seguranca-ambiente`: `APP_ENV` obrigatório e trava de PROD (ADR-0004), banco `radar_vagas_test` criado com autorização (G3), 31 testes e alembic validados no banco de teste. DEV não alterado. |
 | 14/12/2026 | Bloco 3 commitado (`9cc6512`). Bloco 4 iniciado na branch `feat/modelo-v2`: proposta do modelo v2 redigida em `proposta-modelagem-dados-v2.md`, aguardando o G4. |
 | 14/12/2026 | Proposta do modelo v2 aprovada (G4). Modelos e migration `5737f35a0ea1` implementados e validados no banco de teste (upgrade, check, downgrade, upgrade e teste de comportamento com rollback). DEV não alterado. |
+| 14/12/2026 | Bloco 4 commitado (`332a70d`). Bloco 5 na branch `test/integracao-persistencia`: 56 testes de integração no banco de teste, remoção de 2 testes vazios; 85 testes passam. |

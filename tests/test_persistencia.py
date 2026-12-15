@@ -3,15 +3,7 @@
 from datetime import date, datetime
 
 from app.db.base import Base
-from app.db.models import ExecucaoPipeline, FonteColeta, Oportunidade
 from app.db.session import create_db_engine, get_session
-
-
-def test_modelos_importaveis():
-    """Os três modelos SQLAlchemy devem ser importáveis."""
-    assert FonteColeta is not None
-    assert ExecucaoPipeline is not None
-    assert Oportunidade is not None
 
 
 def test_quatro_tabelas_registradas():
@@ -272,21 +264,6 @@ def test_indices_declarados():
         and set(i.columns.keys()) == {"execucao_id"}
     ]
     assert len(idx_observacoes) == 1
-
-
-def test_indices_aprovados_validacao_fisica():
-    """Índices aprovados foram validados na estrutura física do banco DEV.
-
-    A validação física confirma:
-    - fontes_coleta.nome (único via UNIQUE)
-    - execucoes_pipeline.fonte_coleta_id (B-tree)
-    - oportunidades.fonte_coleta_id (B-tree)
-    - oportunidades.execucao_id (B-tree)
-    Sem índice GIN em payload_original, sem índices especulativos.
-    """
-    # Este teste documenta a validação física já executada.
-    # Os índices estão presentes no PostgreSQL DEV (confirmado por consulta a pg_indexes).
-    assert True
 
 
 def test_engine_e_sessao_funcionam():

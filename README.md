@@ -167,6 +167,8 @@ ruff check .
 pytest -q
 ```
 
+Os testes se dividem em unitários (sem banco) e de integração (`tests/integration`, marcador `integration`), que usam o banco `radar_vagas_test`: o Pytest força `APP_ENV=test`, leva o schema ao `head` do Alembic e executa cada teste em uma transação com rollback. Para rodar só um grupo: `pytest -m integration` ou `pytest -m "not integration"`. Os testes de integração exigem o banco de teste criado (seção 8).
+
 A configuração do Ruff e do Pytest está em `pyproject.toml`. O workflow `.github/workflows/ci.yml` executa Ruff, `alembic upgrade head`, `alembic check` e Pytest em um PostgreSQL efêmero a cada push na `main` e a cada pull request.
 
 ### 6. Teste de conexão
