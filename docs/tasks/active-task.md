@@ -2,7 +2,7 @@
 
 **Status:** Em andamento  
 **Etapa:** Etapa 2 — Persistência e estrutura inicial do banco (correções pós-auditoria)  
-**Tarefa atual:** Bloco 5 — Testes de integração reais (plano de correção da auditoria)  
+**Tarefa atual:** Bloco 6 — Especificações para a Etapa 3 (plano de correção da auditoria)  
 **Responsável pelas decisões:** Responsável pelo projeto
 
 ---
@@ -20,8 +20,8 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 | 2. Ferramental e CI | `chore/tooling-ci` | Commitado em `ab30fac`; CI ainda não executado no GitHub |
 | 3. Segurança de ambiente | `feat/seguranca-ambiente` | Commitado em `9cc6512`; validado no banco de teste |
 | 4. Modelo v2 | `feat/modelo-v2` | Commitado em `332a70d` (migration `5737f35a0ea1`); validado no banco de teste; **não aplicado no DEV** |
-| 5. Testes de integração reais | `test/integracao-persistencia` | Implementado e validado; aguardando revisão e commit |
-| 6. Especificações para a Etapa 3 | `docs/specs-etapa-3` | Não iniciado |
+| 5. Testes de integração reais | `test/integracao-persistencia` | Commitado em `4a610cd`; 85 testes passam |
+| 6. Especificações para a Etapa 3 | `docs/specs-etapa-3` | Quatro documentos redigidos; aguardando revisão, aprovação das decisões e commit |
 | 7. Limpeza menor | `chore/limpeza` | Não iniciado |
 
 ### Decisões do responsável registradas
@@ -35,7 +35,7 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 ## 2. Situação atual
 
 **Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`)  
-**Branch de trabalho:** `test/integracao-persistencia` (criada a partir de `feat/modelo-v2`; a cadeia de branches contém os commits dos Blocos 0 a 4)  
+**Branch de trabalho:** `docs/specs-etapa-3` (criada a partir de `test/integracao-persistencia`; a cadeia de branches contém os commits dos Blocos 0 a 5)  
 **Commit de referência:** `ab30fac` — `chore: adiciona ferramental, CI e atualiza README e tarefa ativa` (base: `2110df7`)
 
 ### Estado do Git
@@ -296,7 +296,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 11. Bloco 5 — Testes de integração reais
 
-**Status:** Implementado e validado no banco de teste; aguardando revisão e commit.
+**Status:** Concluído e commitado em `4a610cd`.
 
 ### Realizado
 
@@ -325,15 +325,42 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ### Pendente
 
-- [ ] Revisão e autorização de commit.
+- [x] Revisão e autorização de commit (`4a610cd`).
 
-## 12. Próxima ação
+## 12. Bloco 6 — Especificações para a Etapa 3
 
-Aguardar a revisão do Bloco 5 e a autorização para commit. Em seguida, Bloco 6 (especificações para a Etapa 3, só documentos) e Bloco 7 (limpeza menor). A aplicação da migration no DEV segue pendente de autorização. Não iniciar a Etapa 3.
+**Status:** Documentos redigidos; aguardando revisão, aprovação das decisões e commit. Nenhum código foi criado.
+
+### Realizado
+
+- [x] `docs/specs/contrato-coletor.md`: identificação do coletor, registro `OportunidadeColetada` com mapeamento para as colunas, regras de ausência e identidade, resultado e códigos de rejeição, erros, coletor sintético com a lista de casos da fixture e organização proposta do código. Decisões C1 a C8.
+- [x] `docs/specs/escopo-coleta.md`: abrangência geográfica, áreas, termos de busca candidatos, parâmetros por execução e casos de fronteira. Decisões E1 a E4.
+- [x] `docs/specs/operacao.md`: ciclo da execução, logs, classificação de erros, retry e rate limit (fontes reais), estimativa de volume com hipóteses explícitas e segurança operacional. Decisões O1 a O5.
+- [x] `docs/data/dicionario-dados.md`: dicionário das quatro tabelas, índices e glossário.
+- [x] README e `decisoes-pendentes.md` apontam para os novos documentos; A2, A3 e A5 passam a referenciar as propostas.
+
+### Validações executadas
+
+- Dicionário conferido por script contra `Base.metadata`: todas as colunas (8, 13, 23 e 7) presentes, sem colunas a mais, nulidade coincidente e todos os índices citados.
+- `ruff check .` e `pytest -q` (85 passaram) reexecutados após as alterações.
+
+### Não validado
+
+- Os números da estimativa de volume são hipóteses, não medições.
+- Os termos de busca e os limites de retry são propostas sem validação em fonte real.
+
+### Pendente
+
+- [ ] Aprovação das decisões C1 a C8, E1 a E4 e O1 a O5.
+- [ ] Autorização de commit.
+
+## 13. Próxima ação
+
+Aguardar a revisão do Bloco 6 (aprovação das decisões C, E e O) e a autorização para commit. Em seguida, Bloco 7 (limpeza menor). A aplicação da migration no DEV segue pendente de autorização. Não iniciar a Etapa 3.
 
 ---
 
-## 13. Histórico de atualização
+## 14. Histórico de atualização
 
 | Data | Atualização |
 |---|---|
@@ -353,3 +380,4 @@ Aguardar a revisão do Bloco 5 e a autorização para commit. Em seguida, Bloco 
 | 14/12/2026 | Bloco 3 commitado (`9cc6512`). Bloco 4 iniciado na branch `feat/modelo-v2`: proposta do modelo v2 redigida em `proposta-modelagem-dados-v2.md`, aguardando o G4. |
 | 14/12/2026 | Proposta do modelo v2 aprovada (G4). Modelos e migration `5737f35a0ea1` implementados e validados no banco de teste (upgrade, check, downgrade, upgrade e teste de comportamento com rollback). DEV não alterado. |
 | 14/12/2026 | Bloco 4 commitado (`332a70d`). Bloco 5 na branch `test/integracao-persistencia`: 56 testes de integração no banco de teste, remoção de 2 testes vazios; 85 testes passam. |
+| 14/12/2026 | Bloco 5 commitado (`4a610cd`). Bloco 6 na branch `docs/specs-etapa-3`: contrato do coletor, escopo de coleta, operação e dicionário de dados redigidos. |

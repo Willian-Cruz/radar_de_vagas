@@ -28,12 +28,22 @@ A coluna "Bloqueia a partir de" indica a etapa do roadmap em que a ausência da 
 | # | Decisão | Bloqueia a partir de | Observações | Situação |
 |---|---|---|---|---|
 | A1 | Tratamento de dados pessoais presentes no `payload_original` (por exemplo, nome ou e-mail de recrutador) | Etapa 7 (primeira coleta real) | Há tensão entre "preservar os dados originais" e minimização; ver `docs/data/lgpd-e-minimizacao.md` | Pendente |
-| A2 | Política de logs, retry, backoff e rate limit por fonte | Etapa 4 (logs) e Etapa 7 (retry e limites) | Ver baseline, seção 8 (rascunho) | Pendente |
-| A3 | Estimativa de volume e política de retenção | Etapa 4 | Define se o payload é guardado em toda observação ou apenas quando muda | Pendente |
-| A4 | Regras de classificação nas seis áreas profissionais | Etapa 8 | O produto exige a classificação, mas não define as regras | Pendente |
-| A5 | Escopo de coleta: termos de busca por fonte e filtro de abrangência (Brasil; remoto para residentes no Brasil) | Etapa 3 (especificação) e Etapa 7 | Será documentado no Bloco 6 | Pendente |
+| A2 | Política de logs, retry, backoff e rate limit por fonte | Etapa 4 (logs) e Etapa 7 (retry e limites) | Ver baseline, seção 8 (rascunho) | Proposta em `docs/specs/operacao.md` (O1 a O5) |
+| A3 | Estimativa de volume e política de retenção | Etapa 4 | Define se o payload é guardado em toda observação ou apenas quando muda | Estimativa ilustrativa em `docs/specs/operacao.md`, seção 5; medir na Etapa 7 |
+| A4 | Regras de classificação nas seis áreas profissionais | Etapa 8 | O produto exige a classificação, mas não define as regras; a classificação fica fora da coleta (`docs/specs/escopo-coleta.md`, E4) | Pendente |
+| A5 | Escopo de coleta: termos de busca por fonte e filtro de abrangência (Brasil; remoto para residentes no Brasil) | Etapa 3 (especificação) e Etapa 7 | Documentado em `docs/specs/escopo-coleta.md` (E1 a E4) | Proposta aguardando aprovação |
 
-## 3. Como registrar uma decisão
+## 3. Decisões de especificação da Etapa 3 (aguardando aprovação)
+
+As especificações do Bloco 6 trazem decisões próprias que devem ser aprovadas antes de iniciar a Etapa 3:
+
+| Documento | Decisões |
+|---|---|
+| `docs/specs/contrato-coletor.md` | C1 a C8 |
+| `docs/specs/escopo-coleta.md` | E1 a E4 |
+| `docs/specs/operacao.md` | O1 a O5 |
+
+## 4. Como registrar uma decisão
 
 1. Registrar a decisão em ADR (`docs/adr/`), com status **Aceito** somente após aprovação do responsável.
 2. Atualizar a linha correspondente neste documento (situação e referência do ADR).
