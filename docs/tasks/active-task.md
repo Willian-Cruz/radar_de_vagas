@@ -1,6 +1,6 @@
 # Active Task — Radar de Vagas
 
-**Status:** Concluído — Etapa 3 implementada, validada localmente e commitada; aguardando decisão sobre push e PR  
+**Status:** Concluído — Etapa 3 implementada e validada localmente; PR para a `main` autorizado, aguardando CI, revisão e merge  
 **Etapa:** Etapa 3 — Contrato comum dos coletores e primeiro coletor sintético  
 **Tarefa atual:** Contrato do coletor e coletor sintético (seção 16)  
 **Responsável pelas decisões:** Responsável pelo projeto
@@ -37,7 +37,7 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 **Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`, público)  
 **Branch padrão:** `main`  
 **Commit de referência:** `896ed7a` — `Merge pull request #1 from Willian-Cruz/fix/auditoria`  
-**Branch de trabalho:** `feat/coletor-sintetico` (criada a partir da `main`; Etapa 3 commitada, sem push)
+**Branch de trabalho:** `feat/coletor-sintetico` (criada a partir da `main`; PR para a `main` autorizado pelo responsável)
 
 ### Estado do Git
 
@@ -441,7 +441,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 16. Etapa 3 — Contrato do coletor e coletor sintético
 
-**Status:** Concluída localmente em 19/12/2026; commit autorizado pelo responsável, sem push nem PR.
+**Status:** Concluída localmente em 19/12/2026; commit, push e PR autorizados pelo responsável; merge pendente.
 
 ### Decisão do responsável
 
@@ -484,7 +484,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 17. Próxima ação
 
-Decisão do responsável sobre push e PR da Etapa 3. A Etapa 4 só deve ser iniciada quando o responsável solicitar.
+Revisão do PR da Etapa 3, conferência do CI e decisão do responsável sobre o merge. A Etapa 4 só deve ser iniciada quando o responsável solicitar.
 
 ---
 
