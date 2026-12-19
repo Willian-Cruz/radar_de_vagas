@@ -1,6 +1,6 @@
 # Especificação — Contrato do coletor (Etapa 3)
 
-**Status:** **Aprovada pelo responsável em 14/12/2026** (decisões C1 a C8, como propostas). Nada aqui foi implementado; a implementação é a Etapa 3.
+**Status:** **Aprovada pelo responsável em 14/12/2026** (decisões C1 a C8, como propostas). Contrato e coletor sintético implementados na Etapa 3 (`app/collectors/`). Por decisão do responsável em 19/12/2026, a validação é a função `validar_registros`, em `app/collectors/contrato.py`, que o pipeline reutiliza. A persistência e o status da execução são da Etapa 4.
 **Base:** `implementation-baseline.md` (seção 4.1), `implementation-roadmap.md` (Etapa 3), `product-definition.md` (seções 5, 6 e 9), `proposta-modelagem-dados-v2.md` e ADR-0002.
 
 ---
@@ -83,7 +83,7 @@ Regras:
 
 ## 5. Interface do coletor e resultado
 
-Interface (descrição; o código será escrito na Etapa 3 após a aprovação):
+Interface (descrição; o código é o protocolo `Coletor`, em `app/collectors/contrato.py`):
 
 ```
 Coletor
