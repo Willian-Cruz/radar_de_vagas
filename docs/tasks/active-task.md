@@ -1,6 +1,6 @@
 # Active Task — Radar de Vagas
 
-**Status:** Concluído — Etapa 3 implementada e validada localmente; PR para a `main` autorizado, aguardando CI, revisão e merge  
+**Status:** Concluído — Etapa 3 implementada e validada localmente; PR nº 2 aberto para a `main`, com CI aprovado; aguardando revisão e merge  
 **Etapa:** Etapa 3 — Contrato comum dos coletores e primeiro coletor sintético  
 **Tarefa atual:** Contrato do coletor e coletor sintético (seção 16)  
 **Responsável pelas decisões:** Responsável pelo projeto
@@ -37,7 +37,7 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 **Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`, público)  
 **Branch padrão:** `main`  
 **Commit de referência:** `896ed7a` — `Merge pull request #1 from Willian-Cruz/fix/auditoria`  
-**Branch de trabalho:** `feat/coletor-sintetico` (criada a partir da `main`; PR para a `main` autorizado pelo responsável)
+**Branch de trabalho:** `feat/coletor-sintetico` (criada a partir da `main`; PR nº 2 aberto pelo responsável)
 
 ### Estado do Git
 
@@ -441,7 +441,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 16. Etapa 3 — Contrato do coletor e coletor sintético
 
-**Status:** Concluída localmente em 19/12/2026; commit, push e PR autorizados pelo responsável; merge pendente.
+**Status:** Concluída localmente em 19/12/2026; commit e push autorizados pelo responsável, que abriu o PR nº 2; merge pendente.
 
 ### Decisão do responsável
 
@@ -469,10 +469,10 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 - Depois: `ruff check .` sem erros; `pytest -q` 142 passaram (89 anteriores e 53 novos).
 - `pytest -q tests/unit` (53 passaram); cada arquivo novo passa isoladamente.
 - Os 12 casos da seção 7 da especificação têm teste em `tests/unit/collectors/test_coletor_sintetico.py`.
+- CI no GitHub (execução CI nº 4, PR nº 2, commit `bbb72e0`): concluído com sucesso.
 
 ### Não validado
 
-- CI no GitHub (exige push autorizado).
 - Persistência dos registros no PostgreSQL: fora do escopo (Etapa 4).
 
 ### Pendências
@@ -484,7 +484,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 17. Próxima ação
 
-Revisão do PR da Etapa 3, conferência do CI e decisão do responsável sobre o merge. A Etapa 4 só deve ser iniciada quando o responsável solicitar.
+Revisão do PR nº 2 e decisão do responsável sobre o merge. A Etapa 4 só deve ser iniciada quando o responsável solicitar.
 
 ---
 
@@ -514,3 +514,4 @@ Revisão do PR da Etapa 3, conferência do CI e decisão do responsável sobre o
 | 19/12/2026 | Auditoria geral de todas as branches e correções na branch `fix/auditoria` (seção 15): 89 testes passam. PR nº 1 aberto e CI aprovado em `315cc54`. |
 | 19/12/2026 | PR nº 1 mesclado na `main` pelo responsável (`896ed7a`); CI da `main` aprovado. |
 | 19/12/2026 | Etapa 3 na branch `feat/coletor-sintetico`: contrato dos coletores, validação em `contrato.py` (aprovada pelo responsável) e coletor sintético; 142 testes passam. Commit autorizado pelo responsável; sem push. |
+| 19/12/2026 | PR nº 2 (`feat/coletor-sintetico` para a `main`) aberto pelo responsável; CI aprovado em `bbb72e0`. |
