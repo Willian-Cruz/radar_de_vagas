@@ -1,0 +1,20 @@
+# Configuração das ferramentas de desenvolvimento do Radar de Vagas.
+# Este arquivo não define um pacote instalável; apenas configura Ruff e Pytest.
+# Versão mínima do Python: 3.11 (ver README e workflow de CI).
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+# Regras padrão do Ruff, explicitadas. A ordenação de imports (regra "I") não foi
+# habilitada para não alterar o código e a migration já existentes.
+select = ["E4", "E7", "E9", "F"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "integration: testes que exigem um banco PostgreSQL de teste isolado",
+]

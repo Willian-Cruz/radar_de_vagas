@@ -50,8 +50,9 @@ A stack inicial será composta por:
 | dbt | Transformações e camada analítica |
 | Pytest | Testes automatizados |
 | Ruff | Qualidade e padronização do código |
-| Docker Compose | Ambiente local e serviços de desenvolvimento |
 | GitHub | Versionamento e hospedagem do repositório |
+
+O PostgreSQL do ambiente DEV é instalado nativamente na máquina de desenvolvimento.
 
 A adoção de cada tecnologia deverá ocorrer conforme a necessidade da etapa correspondente.
 
@@ -158,4 +159,35 @@ A implementação deverá:
 - Identificar a origem de cada registro.
 - Registrar timestamps de coleta em UTC.
 - Identificar a execução responsável pela coleta.
-- Preservar o histórico necessário para
+- Preservar o histórico necessário para acompanhar a evolução das oportunidades ao longo das execuções.
+- Não excluir automaticamente registros históricos.
+- Não inventar valores para dados ausentes; utilizar `NULL` quando apropriado.
+- Diferenciar dados reais de dados sintéticos.
+
+---
+
+> **Aprovado pelo responsável em 14/12/2026 (portão G1).**
+> A frase final da seção 6 e as seções 7 a 10 foram redigidas para completar o documento, que estava truncado, a partir de `AGENTS.md`, `implementation-roadmap.md` e `product-definition.md`.
+
+## 7. Qualidade e testes
+
+- Testes automatizados com Pytest: testes unitários para contratos e regras; testes de integração em banco PostgreSQL independente de DEV e de PROD.
+- Fixtures sintéticas para o desenvolvimento inicial.
+- Ruff para qualidade e padronização do código.
+- Resultados de testes e verificações devem ser registrados exatamente como obtidos.
+
+## 8. Tratamento de erros e logs
+
+- Erros não devem ser ocultados nem registrados como sucesso.
+- Cada execução deve registrar resultado e erros, conforme o `product-definition.md`, seção 9.
+- Senhas, tokens e demais credenciais não devem aparecer em logs.
+- O formato e o nível de detalhe dos logs são decisão pendente.
+
+## 9. Dependências
+
+- Novas dependências devem ter necessidade concreta, ser registradas e receber aprovação do responsável.
+- Versões das dependências devem ser fixadas.
+
+## 10. Decisões pendentes
+
+As decisões pendentes de produto estão listadas em `docs/product/product-definition.md`, seção 11, e não são antecipadas por este documento.

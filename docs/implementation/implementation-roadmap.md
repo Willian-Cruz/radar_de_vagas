@@ -59,7 +59,7 @@ Este documento é um plano de execução. Não substitui requisitos aprovados, d
 **Atividades:**
 - Conferir a versão de Python e as ferramentas previstas no baseline.
 - Configurar dependências do projeto.
-- Configurar PostgreSQL local por Docker Compose.
+- Configurar PostgreSQL local nativo.
 - Preparar variáveis de ambiente e `.env.example` com valores fictícios.
 - Validar que a aplicação aponta exclusivamente para o banco DEV.
 - Documentar os comandos essenciais de preparação e execução.
@@ -207,6 +207,7 @@ Este documento é um plano de execução. Não substitui requisitos aprovados, d
 
 **Atividades:**
 - Implementar a camada analítica prevista no baseline e nos requisitos.
+- Realizar a primeira entrega por consultas SQL diretamente no PostgreSQL, conforme o `product-definition.md` (seção 8).
 - Construir consultas ou modelos necessários às análises do MVP.
 - Validar filtros e indicadores com dados de teste.
 - Documentar limitações, atualização dos dados e significado dos indicadores.
@@ -218,7 +219,27 @@ Este documento é um plano de execução. Não substitui requisitos aprovados, d
 
 **Observação:** dashboard, API ou publicação online só devem ser iniciados se estiverem autorizados no escopo e se as etapas anteriores fornecerem uma base funcional. Não antecipar essas entregas.
 
-### Etapa 10 — Preparação e publicação em PROD
+### Etapa 10 — Evolução da camada analítica com dbt (proposta)
+
+> **Proposta pendente de aprovação do responsável.** Etapa acrescentada porque o `product-definition.md` (seção 8) prevê o dbt na evolução da camada analítica, mas nenhuma etapa o entregava. Posicionada após a primeira entrega por SQL, conforme a mesma seção.
+
+**Objetivo:** introduzir o dbt somente depois que coleta, persistência, normalização e a primeira entrega analítica por SQL estiverem validadas.
+
+**Atividades:**
+- Avaliar a compatibilidade da versão do dbt com o Python e o PostgreSQL do projeto antes de adotá-lo.
+- Configurar o projeto dbt com perfis separados para DEV e PROD, sem credenciais versionadas.
+- Criar modelos de staging sobre as tabelas existentes, sem alterar as tabelas de ingestão.
+- Criar testes dbt (unicidade, não nulo, valores aceitos) para os modelos.
+- Documentar a linhagem até as tabelas de origem.
+
+**Critérios de aceitação:**
+- O dbt executa em DEV e os testes dos modelos passam.
+- Resultados são rastreáveis até a origem.
+- As consultas SQL da Etapa 9 continuam válidas ou foram migradas com resultados equivalentes.
+
+**Não fazer:** executar o dbt em PROD, criar dashboards ou ampliar o escopo analítico aprovado.
+
+### Etapa 11 — Preparação e publicação em PROD
 
 **Objetivo:** preparar uma implantação controlada, mantendo o isolamento entre DEV e PROD.
 
