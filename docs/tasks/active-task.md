@@ -454,6 +454,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 - [x] `app/collectors/sintetico.py`: `ColetorSintetico` (`sintetico-fixture-v1`, `api`, sintético, versão 1 do contrato).
 - [x] `app/collectors/fixtures/sintetico_v1.json`: 11 itens sintéticos.
 - [x] `tests/unit/`: testes do contrato e do coletor, sem banco.
+- [x] README e `docs/specs/contrato-coletor.md` atualizados para registrar a implementação.
 
 ### Escolhas de implementação em pontos que a especificação não detalha (para revisão)
 
@@ -479,7 +480,6 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 - Itens vazios dentro de listas (por exemplo, `["", "  "]`) são preservados; a regra C3 não diz se vale para itens de lista.
 - Um payload com `NaN` ou o caractere `\u0000` passa na validação, mas o `JSONB` do PostgreSQL recusa; tratar na Etapa 4.
 - O coletor sintético não aplica nenhum parâmetro, inclusive `limite`.
-- O README e o cabeçalho de `docs/specs/contrato-coletor.md` ainda dizem que o coletor não foi implementado.
 - Permanecem as pendências da seção 15.
 
 ## 17. Próxima ação

@@ -6,7 +6,7 @@ O Radar de Vagas é um projeto educacional e demonstrativo de Engenharia de Dado
 
 A proposta é transformar informações disponíveis em portais de emprego em dados estruturados, permitindo identificar competências, qualificações e características demandadas pelo mercado de trabalho.
 
-> 🚧 **Status:** Em desenvolvimento — persistência implementada (etapas 0 a 2). Coletor, pipeline e CLI ainda não foram implementados.
+> 🚧 **Status:** Em desenvolvimento — persistência, contrato dos coletores e coletor sintético implementados (etapas 0 a 3). Pipeline e CLI ainda não foram implementados.
 
 ---
 
@@ -254,7 +254,7 @@ Os documentos de referência do projeto estão organizados em `docs/`.
 | [Cadastro de fontes](docs/sources/source-register.md) | Classificação e permissões de cada fonte de dados |
 | [Dados pessoais e minimização](docs/data/lgpd-e-minimizacao.md) | Diretrizes propostas para dados pessoais nos anúncios |
 | [Dicionário de dados](docs/data/dicionario-dados.md) | Tabelas e colunas do modelo v2 |
-| [Contrato do coletor](docs/specs/contrato-coletor.md) | Contrato e coletor sintético aprovados (Etapa 3) |
+| [Contrato do coletor](docs/specs/contrato-coletor.md) | Contrato e coletor sintético, aprovados e implementados (Etapa 3) |
 | [Escopo de coleta](docs/specs/escopo-coleta.md) | Abrangência, áreas e termos de busca aprovados |
 | [Operação](docs/specs/operacao.md) | Ciclo da execução, logs, erros, retry e estimativa de volume |
 
