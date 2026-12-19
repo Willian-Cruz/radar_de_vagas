@@ -1,8 +1,8 @@
 # Active Task — Radar de Vagas
 
-**Status:** Parcial — correções implementadas, CI aprovado no PR nº 1; merge pendente  
-**Etapa:** Etapa 2 — Persistência e estrutura inicial do banco (correções da auditoria de 19/12/2026)  
-**Tarefa atual:** Auditoria geral e correções (seção 15)  
+**Status:** Concluído — Etapa 3 implementada, validada localmente e commitada; aguardando decisão sobre push e PR  
+**Etapa:** Etapa 3 — Contrato comum dos coletores e primeiro coletor sintético  
+**Tarefa atual:** Contrato do coletor e coletor sintético (seção 16)  
 **Responsável pelas decisões:** Responsável pelo projeto
 
 ---
@@ -35,14 +35,15 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 ## 2. Situação atual
 
 **Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`, público)  
-**Branch de trabalho:** `fix/auditoria` (criada a partir de `chore/limpeza`)  
-**Commit de referência:** `a65f0ec` — `docs: registra aprovação das decisões da Etapa 3 e migration no DEV`
+**Branch padrão:** `main`  
+**Commit de referência:** `896ed7a` — `Merge pull request #1 from Willian-Cruz/fix/auditoria`  
+**Branch de trabalho:** `feat/coletor-sintetico` (criada a partir da `main`; Etapa 3 commitada, sem push)
 
 ### Estado do Git
 
-- As 9 branches anteriores formam uma única linha e estão iguais no remoto. `chore/limpeza` contém todas; `chore/saneamento-docs` e `docs/governanca-decisoes` estão sem commits próprios.
-- A `main` (`2110df7`) ainda não contém o código. Ela pode avançar até `chore/limpeza` sem conflito.
-- Em 19/12/2026 o responsável autorizou o commit, o push de `fix/auditoria` e o pull request para a `main`. O PR nº 1 foi aberto pelo responsável e o CI rodou pela primeira vez, com sucesso, sobre `315cc54`.
+- A `main` contém o código. O PR nº 1 (`fix/auditoria` para a `main`) foi mesclado pelo responsável em 19/12/2026, com commit de merge.
+- O CI passou no PR (`315cc54` e `b521ead`) e na `main` após o merge (`896ed7a`, execução 50522528679).
+- As branches dos blocos e `fix/auditoria` já estão contidas na `main` e continuam no repositório.
 
 ---
 
@@ -401,7 +402,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 15. Auditoria de 19/12/2026 e correções
 
-**Status:** Parcial. Plano aprovado pelo responsável em 19/12/2026; implementado na branch `fix/auditoria`.
+**Status:** Concluído. Plano aprovado pelo responsável em 19/12/2026; implementado na branch `fix/auditoria` e mesclado na `main` pelo PR nº 1 (`896ed7a`).
 
 ### Alterações
 
@@ -423,6 +424,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 - Cópia dos arquivos rastreados, sem `.env`: `pytest -m "not integration"` 31 passaram.
 - O workflow é um YAML válido.
 - CI no GitHub (execução 50521709071, commit `315cc54`): todas as etapas com sucesso, incluindo criação do usuário de teste sem superusuário, Ruff, migrations, `alembic check` e testes.
+- CI na `main` após o merge (execução 50522528679, commit `896ed7a`): todas as etapas com sucesso.
 
 ### Não validado
 
@@ -435,15 +437,58 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 - Os usuários de DEV e de teste conseguem conectar no banco um do outro.
 - A decisão D4 em `decisoes-pendentes.md` ainda cita o Bloco 4 como pendente de detalhes.
 - O teste de histórico reconstrói o payload por `execucao_id`; a proposta v2 define por `observado_em`.
-- Apagar as branches auxiliares depois do merge e remover o worktree antigo do Kilo.
+- Apagar as branches auxiliares, já contidas na `main`, e remover o worktree antigo do Kilo.
 
-## 16. Próxima ação
+## 16. Etapa 3 — Contrato do coletor e coletor sintético
 
-Fazer o merge do PR nº 1 (`fix/auditoria` para a `main`), com autorização própria. A Etapa 3 só deve ser iniciada quando o responsável solicitar.
+**Status:** Concluída localmente em 19/12/2026; commit autorizado pelo responsável, sem push nem PR.
+
+### Decisão do responsável
+
+- A validação dos registros fica em `app/collectors/contrato.py`, como função pura e sem banco (`validar_registros`). O coletor não a chama; o pipeline (Etapa 4) a reutiliza. O status `sucesso`, `parcial` e `falha` (C5) fica para a Etapa 4.
+
+### Alterações
+
+- [x] `app/collectors/__init__.py`.
+- [x] `app/collectors/contrato.py`: `OportunidadeColetada`, `validar_registros`, `ResultadoColeta`, `Rejeicao`, `MotivoRejeicao`, `ErroColeta`, protocolo `Coletor` e derivação do identificador pelo link.
+- [x] `app/collectors/sintetico.py`: `ColetorSintetico` (`sintetico-fixture-v1`, `api`, sintético, versão 1 do contrato).
+- [x] `app/collectors/fixtures/sintetico_v1.json`: 11 itens sintéticos.
+- [x] `tests/unit/`: testes do contrato e do coletor, sem banco.
+
+### Escolhas de implementação em pontos que a especificação não detalha (para revisão)
+
+- Cada item da fixture é o registro "como recebido" e vai inteiro para `payload_original`; os campos do contrato são copiados dele. Campos extras ficam só no payload.
+- A posição da rejeição começa em 0. Cada registro recebe um só motivo, nesta ordem: `registro_invalido`, `payload_vazio`, `identificador_ausente`, `campo_invalido`, `duplicado_na_execucao`.
+- Só um registro aceito ocupa o identificador: se o primeiro for rejeitado, uma repetição válida é aceita.
+- Campo fora do contrato é `campo_invalido`. `data_publicacao` aceita data ou texto `AAAA-MM-DD`; números não são lidos como datas.
+
+### Validações executadas
+
+- Antes das alterações: `ruff check .` sem erros; `pytest -q` 89 passaram.
+- Depois: `ruff check .` sem erros; `pytest -q` 142 passaram (89 anteriores e 53 novos).
+- `pytest -q tests/unit` (53 passaram); cada arquivo novo passa isoladamente.
+- Os 12 casos da seção 7 da especificação têm teste em `tests/unit/collectors/test_coletor_sintetico.py`.
+
+### Não validado
+
+- CI no GitHub (exige push autorizado).
+- Persistência dos registros no PostgreSQL: fora do escopo (Etapa 4).
+
+### Pendências
+
+- Itens vazios dentro de listas (por exemplo, `["", "  "]`) são preservados; a regra C3 não diz se vale para itens de lista.
+- Um payload com `NaN` ou o caractere `\u0000` passa na validação, mas o `JSONB` do PostgreSQL recusa; tratar na Etapa 4.
+- O coletor sintético não aplica nenhum parâmetro, inclusive `limite`.
+- O README e o cabeçalho de `docs/specs/contrato-coletor.md` ainda dizem que o coletor não foi implementado.
+- Permanecem as pendências da seção 15.
+
+## 17. Próxima ação
+
+Decisão do responsável sobre push e PR da Etapa 3. A Etapa 4 só deve ser iniciada quando o responsável solicitar.
 
 ---
 
-## 17. Histórico de atualização
+## 18. Histórico de atualização
 
 | Data | Atualização |
 |---|---|
@@ -467,3 +512,5 @@ Fazer o merge do PR nº 1 (`fix/auditoria` para a `main`), com autorização pr�
 | 14/12/2026 | Bloco 6 commitado (`8d8e507`). Bloco 7 na branch `chore/limpeza`: hook `black` removido do `alembic.ini`, `python-dotenv` no README; 85 testes passam. |
 | 14/12/2026 | Bloco 7 commitado (`ad627c5`). Decisões C1 a C8, E1 a E4 e O1 a O5 aprovadas pelo responsável. Migration `5737f35a0ea1` aplicada no banco DEV (tabelas vazias antes e depois). |
 | 19/12/2026 | Auditoria geral de todas as branches e correções na branch `fix/auditoria` (seção 15): 89 testes passam. PR nº 1 aberto e CI aprovado em `315cc54`. |
+| 19/12/2026 | PR nº 1 mesclado na `main` pelo responsável (`896ed7a`); CI da `main` aprovado. |
+| 19/12/2026 | Etapa 3 na branch `feat/coletor-sintetico`: contrato dos coletores, validação em `contrato.py` (aprovada pelo responsável) e coletor sintético; 142 testes passam. Commit autorizado pelo responsável; sem push. |

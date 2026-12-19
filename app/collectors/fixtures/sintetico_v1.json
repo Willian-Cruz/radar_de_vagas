@@ -1,0 +1,83 @@
+[
+  {
+    "_sintetico": true,
+    "fonte_id_externa": "sint-001",
+    "empresa_nome": "Empresa Sintética 1",
+    "cargo": "Engenheiro de Dados",
+    "localizacao": "São Paulo, SP",
+    "modalidade": "Híbrido",
+    "senioridade": "Pleno",
+    "salario": "R$ 8.000 a R$ 10.000",
+    "beneficios": ["Vale-refeição", "Plano de saúde"],
+    "hard_skills": ["Python", "SQL"],
+    "soft_skills": ["Comunicação"],
+    "escolaridade": "Ensino superior",
+    "experiencia": "3 anos",
+    "certificacoes": ["Certificação Sintética A"],
+    "idiomas": ["Português", "Inglês"],
+    "data_publicacao": "2026-12-01",
+    "link_oportunidade": "https://exemplo.invalid/vagas/sint-001",
+    "campo_extra_da_fonte": "mantido somente no payload"
+  },
+  {
+    "_sintetico": true,
+    "fonte_id_externa": "sint-002"
+  },
+  {
+    "_sintetico": true,
+    "fonte_id_externa": "sint-003",
+    "empresa_nome": "",
+    "cargo": "   ",
+    "localizacao": "",
+    "modalidade": "  ",
+    "senioridade": "",
+    "salario": " ",
+    "escolaridade": "",
+    "experiencia": "\t\n",
+    "data_publicacao": "",
+    "link_oportunidade": "   "
+  },
+  {
+    "_sintetico": true,
+    "fonte_id_externa": "sint-004",
+    "beneficios": [],
+    "hard_skills": [],
+    "soft_skills": [],
+    "certificacoes": [],
+    "idiomas": []
+  },
+  {
+    "_sintetico": true,
+    "empresa_nome": "Empresa Sintética 2",
+    "cargo": "Analista de Dados",
+    "link_oportunidade": "https://exemplo.invalid/vagas/sint-005?origem=teste"
+  },
+  {
+    "_sintetico": true,
+    "empresa_nome": "Empresa Sintética 3",
+    "cargo": "Registro sem identificador e sem link"
+  },
+  {},
+  {
+    "_sintetico": true,
+    "fonte_id_externa": "sint-006",
+    "empresa_nome": "Empresa Sintética 4",
+    "beneficios": "Vale-refeição"
+  },
+  {
+    "_sintetico": true,
+    "fonte_id_externa": "sint-001",
+    "empresa_nome": "Empresa Sintética 1",
+    "cargo": "Identificador repetido"
+  },
+  "item sintético que não é um objeto",
+  {
+    "_sintetico": true,
+    "fonte_id_externa": "sint-007",
+    "empresa_nome": "Empresa Sintética 5",
+    "cargo": "  Engenheiro(a) de Dados Sênior — Ação & Análise <ETL> \"nuvem\"  ",
+    "localizacao": "Maringá/PR · Brasil",
+    "salario": "R$ 12.000,00 + bônus (até 10%)",
+    "beneficios": ["Auxílio-creche", "Café ☕ à vontade", "日本語"]
+  }
+]
