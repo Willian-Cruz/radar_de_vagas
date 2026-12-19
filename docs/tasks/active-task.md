@@ -1,6 +1,6 @@
 # Active Task — Radar de Vagas
 
-**Status:** Parcial — correções implementadas e testadas localmente; CI e merge pendentes  
+**Status:** Parcial — correções implementadas, CI aprovado no PR nº 1; merge pendente  
 **Etapa:** Etapa 2 — Persistência e estrutura inicial do banco (correções da auditoria de 19/12/2026)  
 **Tarefa atual:** Auditoria geral e correções (seção 15)  
 **Responsável pelas decisões:** Responsável pelo projeto
@@ -17,7 +17,7 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 |---|---|---|
 | 0. Saneamento Git e baseline | `chore/saneamento-docs` | Documentação ajustada; baseline aprovado em 14/12/2026; commitado em `a9ba764` (junto com o Bloco 1) |
 | 1. Documentação de decisões e governança | `docs/governanca-decisoes` | Documentos criados; ADRs aprovados em 14/12/2026 (G2); commitado em `a9ba764` |
-| 2. Ferramental e CI | `chore/tooling-ci` | Commitado em `ab30fac`; CI ainda não executado no GitHub |
+| 2. Ferramental e CI | `chore/tooling-ci` | Commitado em `ab30fac`; CI executado pela primeira vez em 19/12/2026 (PR nº 1), com sucesso |
 | 3. Segurança de ambiente | `feat/seguranca-ambiente` | Commitado em `9cc6512`; validado no banco de teste |
 | 4. Modelo v2 | `feat/modelo-v2` | Commitado em `332a70d` (migration `5737f35a0ea1`); validado no banco de teste; migration aplicada no DEV em 14/12/2026 |
 | 5. Testes de integração reais | `test/integracao-persistencia` | Commitado em `4a610cd`; 85 testes passam |
@@ -42,7 +42,7 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 
 - As 9 branches anteriores formam uma única linha e estão iguais no remoto. `chore/limpeza` contém todas; `chore/saneamento-docs` e `docs/governanca-decisoes` estão sem commits próprios.
 - A `main` (`2110df7`) ainda não contém o código. Ela pode avançar até `chore/limpeza` sem conflito.
-- Em 19/12/2026 o responsável autorizou o commit, o push de `fix/auditoria` e o pull request para a `main`. Até essa data o CI nunca tinha rodado no GitHub.
+- Em 19/12/2026 o responsável autorizou o commit, o push de `fix/auditoria` e o pull request para a `main`. O PR nº 1 foi aberto pelo responsável e o CI rodou pela primeira vez, com sucesso, sobre `315cc54`.
 
 ---
 
@@ -422,10 +422,10 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 - Cada arquivo de teste passa isoladamente.
 - Cópia dos arquivos rastreados, sem `.env`: `pytest -m "not integration"` 31 passaram.
 - O workflow é um YAML válido.
+- CI no GitHub (execução 50521709071, commit `315cc54`): todas as etapas com sucesso, incluindo criação do usuário de teste sem superusuário, Ruff, migrations, `alembic check` e testes.
 
 ### Não validado
 
-- Execução do workflow no GitHub, incluindo a criação do usuário de teste.
 - Banco DEV: não foi alterado. Antes das correções foi consultado somente para leitura (revisão `5737f35a0ea1`, 0 linhas).
 
 ### Pendências (decisão do responsável)
@@ -439,7 +439,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 16. Próxima ação
 
-Conferir o resultado do CI no pull request de `fix/auditoria` para a `main`. O merge depende de autorização própria. A Etapa 3 só deve ser iniciada quando o responsável solicitar.
+Fazer o merge do PR nº 1 (`fix/auditoria` para a `main`), com autorização própria. A Etapa 3 só deve ser iniciada quando o responsável solicitar.
 
 ---
 
@@ -466,4 +466,4 @@ Conferir o resultado do CI no pull request de `fix/auditoria` para a `main`. O m
 | 14/12/2026 | Bloco 5 commitado (`4a610cd`). Bloco 6 na branch `docs/specs-etapa-3`: contrato do coletor, escopo de coleta, operação e dicionário de dados redigidos. |
 | 14/12/2026 | Bloco 6 commitado (`8d8e507`). Bloco 7 na branch `chore/limpeza`: hook `black` removido do `alembic.ini`, `python-dotenv` no README; 85 testes passam. |
 | 14/12/2026 | Bloco 7 commitado (`ad627c5`). Decisões C1 a C8, E1 a E4 e O1 a O5 aprovadas pelo responsável. Migration `5737f35a0ea1` aplicada no banco DEV (tabelas vazias antes e depois). |
-| 19/12/2026 | Auditoria geral de todas as branches e correções na branch `fix/auditoria` (seção 15): 89 testes passam. Commit, push e PR autorizados. |
+| 19/12/2026 | Auditoria geral de todas as branches e correções na branch `fix/auditoria` (seção 15): 89 testes passam. PR nº 1 aberto e CI aprovado em `315cc54`. |
