@@ -2,6 +2,7 @@
 
 from datetime import date, datetime
 
+from app.db import models  # noqa: F401  (popula Base.metadata)
 from app.db.base import Base
 from app.db.session import create_db_engine, get_session
 
@@ -266,8 +267,15 @@ def test_indices_declarados():
     assert len(idx_observacoes) == 1
 
 
-def test_engine_e_sessao_funcionam():
-    """O engine e a sessão SQLAlchemy devem ser criáveis sem exceção."""
+def test_engine_e_sessao_funcionam(monkeypatch):
+    """O engine e a sessão SQLAlchemy devem ser criáveis sem exceção.
+
+    Usa valores fictícios: nenhuma conexão é aberta, então o teste não depende
+    de ``.env.test`` nem de um banco.
+    """
+    monkeypatch.setenv("POSTGRES_DB", "radar_vagas_test")
+    monkeypatch.setenv("POSTGRES_USER", "usuario_ficticio")
+    monkeypatch.setenv("POSTGRES_PASSWORD", "senha_ficticia")
     engine = create_db_engine(echo=False)
     assert engine is not None
     session = get_session(engine)

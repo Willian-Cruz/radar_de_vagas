@@ -1,13 +1,13 @@
 # Active Task — Radar de Vagas
 
-**Status:** Em andamento  
-**Etapa:** Etapa 2 — Persistência e estrutura inicial do banco (correções pós-auditoria)  
-**Tarefa atual:** Bloco 7 — Limpeza menor (plano de correção da auditoria)  
+**Status:** Parcial — correções implementadas e testadas localmente; CI e merge pendentes  
+**Etapa:** Etapa 2 — Persistência e estrutura inicial do banco (correções da auditoria de 19/12/2026)  
+**Tarefa atual:** Auditoria geral e correções (seção 15)  
 **Responsável pelas decisões:** Responsável pelo projeto
 
 ---
 
-## 1. Objetivo da tarefa atual
+## 1. Objetivo do plano de correção de 14/12/2026 (concluído)
 
 Corrigir as lacunas identificadas na auditoria de 14/12/2026 antes de iniciar a Etapa 3, sem ampliar escopo e sem alterar PROD.
 
@@ -21,8 +21,8 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 | 3. Segurança de ambiente | `feat/seguranca-ambiente` | Commitado em `9cc6512`; validado no banco de teste |
 | 4. Modelo v2 | `feat/modelo-v2` | Commitado em `332a70d` (migration `5737f35a0ea1`); validado no banco de teste; migration aplicada no DEV em 14/12/2026 |
 | 5. Testes de integração reais | `test/integracao-persistencia` | Commitado em `4a610cd`; 85 testes passam |
-| 6. Especificações para a Etapa 3 | `docs/specs-etapa-3` | Commitado em `8d8e507`; decisões C, E e O aguardam aprovação |
-| 7. Limpeza menor | `chore/limpeza` | Implementado e validado; aguardando revisão e commit |
+| 6. Especificações para a Etapa 3 | `docs/specs-etapa-3` | Commitado em `8d8e507`; decisões C, E e O aprovadas em 14/12/2026 |
+| 7. Limpeza menor | `chore/limpeza` | Commitado em `ad627c5`; aprovações e migration no DEV registradas em `a65f0ec` |
 
 ### Decisões do responsável registradas
 
@@ -34,29 +34,15 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 
 ## 2. Situação atual
 
-**Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`)  
-**Branch de trabalho:** `chore/limpeza` (criada a partir de `docs/specs-etapa-3`; a cadeia de branches contém os commits dos Blocos 0 a 6)  
-**Commit de referência:** `ab30fac` — `chore: adiciona ferramental, CI e atualiza README e tarefa ativa` (base: `2110df7`)
+**Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`, público)  
+**Branch de trabalho:** `fix/auditoria` (criada a partir de `chore/limpeza`)  
+**Commit de referência:** `a65f0ec` — `docs: registra aprovação das decisões da Etapa 3 e migration no DEV`
 
 ### Estado do Git
 
-- Commits autorizados pelo responsável em 14/12/2026: `e68fa98` (Etapa 2, persistência), `a9ba764` (baseline, ADRs e governança) e `ab30fac` (ferramental, CI, README e tarefa ativa), na branch `chore/tooling-ci`; `9cc6512` (Bloco 3, `APP_ENV` e trava de PROD), na branch `feat/seguranca-ambiente`.
-- Nenhum push realizado; as branches ainda não existem no remoto.
-- As branches `chore/saneamento-docs` e `docs/governanca-decisoes` permanecem em `2110df7`, sem commits próprios (o trabalho dos Blocos 0 e 1 foi commitado na branch `chore/tooling-ci`).
-- `README.md`, `docs/tasks/active-task.md`, `docs/implementation/implementation-baseline.md` e `docs/implementation/implementation-roadmap.md` estão modificados localmente.
-
-### Estrutura documental
-
-| Documento | Situação |
-|---|---|
-| `AGENTS.md` | Versionado |
-| `.kilocode/rules/00-radar-de-vagas.md` | Versionado |
-| `README.md` | Versionado (modificado) |
-| `docs/product/product-definition.md` | Versionado |
-| `docs/implementation/implementation-baseline.md` | Versionado (modificado; seções 6 a 10 em rascunho proposto) |
-| `docs/implementation/implementation-roadmap.md` | Versionado (modificado) |
-| `docs/implementation/proposta-modelagem-dados.md` | Não rastreado |
-| `docs/tasks/active-task.md` | Versionado (modificado) |
+- As 9 branches anteriores formam uma única linha e estão iguais no remoto. `chore/limpeza` contém todas; `chore/saneamento-docs` e `docs/governanca-decisoes` estão sem commits próprios.
+- A `main` (`2110df7`) ainda não contém o código. Ela pode avançar até `chore/limpeza` sem conflito.
+- Em 19/12/2026 o responsável autorizou o commit, o push de `fix/auditoria` e o pull request para a `main`. Até essa data o CI nunca tinha rodado no GitHub.
 
 ---
 
@@ -413,13 +399,51 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 - O `.env` local **não contém `APP_ENV`** e não foi alterado. Para usar o Alembic e a aplicação em DEV é preciso acrescentar a linha `APP_ENV=dev` a esse arquivo; sem ela a configuração recusa a execução.
 - Não foi testado o `downgrade` no DEV (validado apenas no banco de teste).
 
-## 15. Próxima ação
+## 15. Auditoria de 19/12/2026 e correções
 
-Aguardar a autorização para commitar o registro das aprovações e da aplicação no DEV (seção 14). Com o plano da auditoria concluído, restam decisões do responsável: push e PR (o CI nunca rodou no GitHub), escolha do primeiro portal (D1) e inclusão do `python-dotenv` no baseline. A Etapa 3 só deve ser iniciada quando o responsável solicitar.
+**Status:** Parcial. Plano aprovado pelo responsável em 19/12/2026; implementado na branch `fix/auditoria`.
+
+### Alterações
+
+- [x] `tests/test_persistencia.py`: importa `app.db.models`. Rodado sozinho, falhava em 8 de 9 testes desde `4a610cd`.
+- [x] `tests/test_persistencia.py`: o teste de engine usa valores fictícios e não depende de `.env.test`.
+- [x] `app/db/config.py`: um arquivo `.env` que declare `APP_ENV=prod` é recusado (ADR-0003).
+- [x] `alembic/env.py`: `disable_existing_loggers=False`.
+- [x] `app/db/models.py`: `fontes_coleta.ativo` declara `server_default`, como já existia no banco. Sem migration nova.
+- [x] `.github/workflows/ci.yml`: o usuário de teste é criado sem superusuário.
+- [x] Testes novos: recusa de PROD por arquivo, carga do `.env` de DEV, modelos sem divergência do banco (inclui valores padrão) e loggers preservados.
+- [x] Documentos desatualizados: README, dicionário de dados, ADR-0002, índice de ADRs, proposta v1 e rótulo do baseline.
+
+### Validações executadas
+
+- Antes das correções, em `chore/limpeza`: `pytest -q` 85 passaram; `pytest tests/test_persistencia.py` 8 falharam e 1 passou.
+- Os testes de recusa de PROD, divergência de modelos e loggers falharam antes das correções correspondentes.
+- Depois: `ruff check .` sem erros; `alembic check` (banco de teste) sem diferenças; `pytest -q` 89 passaram.
+- Cada arquivo de teste passa isoladamente.
+- Cópia dos arquivos rastreados, sem `.env`: `pytest -m "not integration"` 31 passaram.
+- O workflow é um YAML válido.
+
+### Não validado
+
+- Execução do workflow no GitHub, incluindo a criação do usuário de teste.
+- Banco DEV: não foi alterado. Antes das correções foi consultado somente para leitura (revisão `5737f35a0ea1`, 0 linhas).
+
+### Pendências (decisão do responsável)
+
+- O `.env` local não contém `APP_ENV` e tem BOM: a linha `APP_ENV=dev` não deve ser a primeira do arquivo.
+- O banco aceita contadores negativos em `execucoes_pipeline`; o índice `ix_oportunidades_fonte_coleta_id` é redundante. Exigem migration.
+- Os usuários de DEV e de teste conseguem conectar no banco um do outro.
+- A decisão D4 em `decisoes-pendentes.md` ainda cita o Bloco 4 como pendente de detalhes.
+- O teste de histórico reconstrói o payload por `execucao_id`; a proposta v2 define por `observado_em`.
+- Apagar as branches auxiliares depois do merge e remover o worktree antigo do Kilo.
+
+## 16. Próxima ação
+
+Conferir o resultado do CI no pull request de `fix/auditoria` para a `main`. O merge depende de autorização própria. A Etapa 3 só deve ser iniciada quando o responsável solicitar.
 
 ---
 
-## 16. Histórico de atualização
+## 17. Histórico de atualização
 
 | Data | Atualização |
 |---|---|
@@ -442,3 +466,4 @@ Aguardar a autorização para commitar o registro das aprovações e da aplicaç
 | 14/12/2026 | Bloco 5 commitado (`4a610cd`). Bloco 6 na branch `docs/specs-etapa-3`: contrato do coletor, escopo de coleta, operação e dicionário de dados redigidos. |
 | 14/12/2026 | Bloco 6 commitado (`8d8e507`). Bloco 7 na branch `chore/limpeza`: hook `black` removido do `alembic.ini`, `python-dotenv` no README; 85 testes passam. |
 | 14/12/2026 | Bloco 7 commitado (`ad627c5`). Decisões C1 a C8, E1 a E4 e O1 a O5 aprovadas pelo responsável. Migration `5737f35a0ea1` aplicada no banco DEV (tabelas vazias antes e depois). |
+| 19/12/2026 | Auditoria geral de todas as branches e correções na branch `fix/auditoria` (seção 15): 89 testes passam. Commit, push e PR autorizados. |

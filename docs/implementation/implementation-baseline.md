@@ -166,8 +166,8 @@ A implementação deverá:
 
 ---
 
-> **RASCUNHO PROPOSTO — pendente de aprovação do responsável.**
-> A frase final da seção 6 e as seções 7 a 10 abaixo foram redigidas para completar o documento, que estava truncado. O conteúdo foi derivado exclusivamente de `AGENTS.md`, `implementation-roadmap.md` e `product-definition.md`. Não representa decisão aprovada até que o responsável confirme.
+> **Aprovado pelo responsável em 14/12/2026 (portão G1).**
+> A frase final da seção 6 e as seções 7 a 10 foram redigidas para completar o documento, que estava truncado, a partir de `AGENTS.md`, `implementation-roadmap.md` e `product-definition.md`.
 
 ## 7. Qualidade e testes
 

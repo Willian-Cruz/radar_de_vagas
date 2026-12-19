@@ -6,7 +6,7 @@ O Radar de Vagas é um projeto educacional e demonstrativo de Engenharia de Dado
 
 A proposta é transformar informações disponíveis em portais de emprego em dados estruturados, permitindo identificar competências, qualificações e características demandadas pelo mercado de trabalho.
 
-> 🚧 **Status:** Em desenvolvimento — estruturação inicial do projeto.
+> 🚧 **Status:** Em desenvolvimento — persistência implementada (etapas 0 a 2). Coletor, pipeline e CLI ainda não foram implementados.
 
 ---
 
@@ -218,7 +218,7 @@ A variável `APP_ENV` é **obrigatória e não tem valor padrão**. Valores acei
 | `test` | `radar_vagas_test` | `.env.test` | Usado pelo Pytest, que força `APP_ENV=test`. |
 | `prod` | `radar_vagas_prod` | nenhum | As variáveis vêm do servidor; exige `APP_CONFIRMA_PROD=sim`. |
 
-Se o banco informado não corresponder ao ambiente (por exemplo, `radar_vagas_dev` com `APP_ENV=test`), a conexão é recusada. Variáveis já definidas no processo têm precedência sobre os arquivos.
+Se o banco informado não corresponder ao ambiente (por exemplo, `radar_vagas_dev` com `APP_ENV=test`), a conexão é recusada. Variáveis já definidas no processo têm precedência sobre os arquivos. Um arquivo `.env` que declare `APP_ENV=prod` é recusado.
 
 Para criar o banco de teste (independente de DEV), conecte como administrador local:
 

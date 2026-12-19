@@ -1,6 +1,6 @@
 # Proposta de Modelagem de Dados — Radar de Vagas
 
-**Status:** Proposta v1 (implementada na migration `62166d91d15c`). A versão 2, aprovada em 14/12/2026 (G4), está em `proposta-modelagem-dados-v2.md`; até a sua aprovação este documento continua descrevendo o modelo implementado.  
+**Status:** Histórico. Proposta v1, implementada na migration `62166d91d15c` e substituída pela versão 2 (`proposta-modelagem-dados-v2.md`, aprovada em 14/12/2026, G4), que descreve o modelo atual.  
 **Etapa:** 2 — Persistência e estrutura inicial do banco  
 **Tarefa:** 2.1 — Análise e proposta de modelagem  
 **Banco alvo:** PostgreSQL 18.6 (DEV nativo, `radar_vagas_dev`)
@@ -335,4 +335,4 @@ oportunidades possui payload_original (JSONB) e ciclo_vida
 
 ---
 
-**Próxima ação:** aguardar revisão e aprovação desta modelagem pelo responsável antes de iniciar a implementação (SQLAlchemy, Alembic, migrations e DDL no banco DEV). Nenhuma tabela será criada antes da aprovação.
+**Próxima ação:** nenhuma. Documento mantido como histórico; o modelo atual está em `proposta-modelagem-dados-v2.md`.

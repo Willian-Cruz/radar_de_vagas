@@ -1,6 +1,6 @@
 # Dicionário de dados — Radar de Vagas
 
-**Status:** Descreve o modelo **v2 implementado** na migration `5737f35a0ea1` (banco de teste; aplicação no banco DEV pendente de autorização). Fontes: `app/db/models.py` e `proposta-modelagem-dados-v2.md`.
+**Status:** Descreve o modelo **v2 implementado** na migration `5737f35a0ea1` (aplicada nos bancos de teste e DEV). Fontes: `app/db/models.py` e `proposta-modelagem-dados-v2.md`.
 
 ## Como ler
 

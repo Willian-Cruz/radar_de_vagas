@@ -34,6 +34,6 @@ Conforme o `AGENTS.md`, um ADR com status **Proposto** **não** representa decis
 | ADR | Título | Status |
 |---|---|---|
 | [ADR-0001](0001-postgresql-nativo-em-dev.md) | PostgreSQL nativo no ambiente DEV | Aceito |
-| [ADR-0002](0002-historico-por-execucao.md) | Histórico por execução: identidade técnica e observações | Aceito (direção; detalhes em G4) |
+| [ADR-0002](0002-historico-por-execucao.md) | Histórico por execução: identidade técnica e observações | Aceito |
 | [ADR-0003](0003-python-dotenv.md) | Adoção do `python-dotenv` | Aceito |
 | [ADR-0004](0004-app-env-e-trava-de-prod.md) | `APP_ENV` obrigatório e trava de PROD | Aceito |

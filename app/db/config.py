@@ -12,7 +12,7 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 from sqlalchemy.engine import URL
 
 AMBIENTES = ("dev", "test", "prod")
@@ -45,7 +45,8 @@ def carregar_env() -> None:
 
     Variáveis já definidas no processo têm precedência sobre o arquivo.
     Se ``APP_ENV`` não estiver definido, tenta ``.env`` (ambiente DEV), que
-    deve conter ``APP_ENV``. Em ``prod`` nenhum arquivo é carregado.
+    deve conter ``APP_ENV``. Em ``prod`` nenhum arquivo é carregado, e um
+    arquivo que tente selecionar ``prod`` é recusado.
     """
     app_env = os.environ.get("APP_ENV")
     if app_env == "prod":
@@ -53,7 +54,13 @@ def carregar_env() -> None:
     nome_arquivo = ARQUIVO_ENV_POR_AMBIENTE.get(app_env or "dev")
     if nome_arquivo is None:
         return
-    load_dotenv(RAIZ_PROJETO / nome_arquivo, override=False)
+    caminho = RAIZ_PROJETO / nome_arquivo
+    if app_env is None and dotenv_values(caminho).get("APP_ENV") == "prod":
+        raise ConfiguracaoInvalida(
+            f"{nome_arquivo} não pode definir APP_ENV=prod: em prod as variáveis "
+            "vêm do ambiente do servidor."
+        )
+    load_dotenv(caminho, override=False)
 
 
 def get_app_env(environ: Mapping[str, str] | None = None) -> str:

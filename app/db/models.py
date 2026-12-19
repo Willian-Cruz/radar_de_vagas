@@ -16,6 +16,7 @@ from sqlalchemy import (
     UniqueConstraint,
     false,
     func,
+    true,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -32,7 +33,9 @@ class FonteColeta(Base):
     nome: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
     tipo: Mapped[str] = mapped_column(Text, nullable=False)
     url: Mapped[str | None] = mapped_column(Text, nullable=True)
-    ativo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    ativo: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=true()
+    )
     # Fonte sintética (fixture). Fontes reais permanecem com FALSE.
     sintetica: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=false()

@@ -1,7 +1,10 @@
 """Testes da validação de ambiente e da URL de conexão (ADR-0004)."""
 
+import os
+
 import pytest
 
+from app.db import config
 from app.db.config import (
     ConfiguracaoInvalida,
     get_app_env,
@@ -119,3 +122,38 @@ def test_mensagens_de_erro_nao_expoem_a_senha():
     with pytest.raises(ConfiguracaoInvalida) as excinfo:
         get_database_url(_env(POSTGRES_DB="radar_vagas_dev", POSTGRES_PASSWORD=senha))
     assert senha not in str(excinfo.value)
+
+
+@pytest.fixture
+def raiz_isolada(tmp_path, monkeypatch):
+    """Projeto e variáveis de processo vazios, para testar a carga de arquivos."""
+    monkeypatch.setattr(os, "environ", {})
+    monkeypatch.setattr(config, "RAIZ_PROJETO", tmp_path)
+    return tmp_path
+
+
+def test_arquivo_env_nao_pode_selecionar_prod(raiz_isolada):
+    (raiz_isolada / ".env").write_text(
+        "APP_ENV=prod\n"
+        "APP_CONFIRMA_PROD=sim\n"
+        "POSTGRES_DB=radar_vagas_prod\n"
+        "POSTGRES_USER=usuario_ficticio\n"
+        "POSTGRES_PASSWORD=senha_ficticia\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ConfiguracaoInvalida, match="não pode definir APP_ENV=prod"):
+        get_database_url()
+    # Nada do arquivo recusado chega ao ambiente do processo.
+    assert "APP_ENV" not in os.environ
+    assert "APP_CONFIRMA_PROD" not in os.environ
+
+
+def test_arquivo_env_de_dev_e_carregado(raiz_isolada):
+    (raiz_isolada / ".env").write_text(
+        "APP_ENV=dev\n"
+        "POSTGRES_DB=radar_vagas_dev\n"
+        "POSTGRES_USER=usuario_ficticio\n"
+        "POSTGRES_PASSWORD=senha_ficticia\n",
+        encoding="utf-8",
+    )
+    assert get_database_url().endswith("/radar_vagas_dev")

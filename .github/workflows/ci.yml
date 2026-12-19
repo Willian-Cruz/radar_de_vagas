@@ -15,14 +15,15 @@ jobs:
     services:
       postgres:
         image: postgres:18
+        # A imagem cria POSTGRES_USER como superusuário. Por isso ele é apenas o
+        # administrador; o usuário da aplicação é criado em um passo próprio.
         env:
-          POSTGRES_USER: radar_vagas_test
-          POSTGRES_PASSWORD: senha_ficticia_ci
-          POSTGRES_DB: radar_vagas_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: senha_ficticia_admin_ci
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U radar_vagas_test -d radar_vagas_test"
+          --health-cmd "pg_isready -U postgres"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -51,6 +52,13 @@ jobs:
 
       - name: Ruff
         run: ruff check .
+
+      - name: Criar usuário e banco de teste sem superusuário
+        env:
+          PGPASSWORD: senha_ficticia_admin_ci
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE radar_vagas_test LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD 'senha_ficticia_ci';"
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE radar_vagas_test OWNER radar_vagas_test;"
 
       - name: Aplicar migrations no banco efêmero
         run: alembic upgrade head

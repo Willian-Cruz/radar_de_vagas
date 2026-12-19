@@ -1,6 +1,6 @@
 # ADR-0002 — Histórico por execução: identidade técnica e observações
 
-**Status:** Aceito quanto à direção (aprovado pelo responsável em 14/12/2026); os detalhes do modelo v2 permanecem pendentes de aprovação no Bloco 4 (portão G4)
+**Status:** Aceito (direção aprovada pelo responsável em 14/12/2026; detalhes do modelo v2 aprovados na mesma data, portão G4)
 **Data:** 14/12/2026
 **Decisor:** Responsável pelo projeto
 
@@ -20,10 +20,11 @@ Adotar a **opção B** escolhida pelo responsável:
 
 Esta decisão **substitui** a decisão anterior de não criar tabela de histórico de coletas.
 
-### Pontos a confirmar na proposta do modelo v2
+### Pontos confirmados no modelo v2 (portão G4)
 
-- Armazenar o payload completo na observação apenas quando o hash mudar (proposta para limitar o volume).
-- O detalhamento do modelo está em `docs/implementation/proposta-modelagem-dados-v2.md` (aguardando o portão G4).
+- O payload completo é armazenado na observação apenas quando o hash muda.
+- `fonte_id_externa` passou a `NOT NULL`, portanto o `UNIQUE` do item 1 não é parcial.
+- O detalhamento do modelo está em `docs/implementation/proposta-modelagem-dados-v2.md`.
 - A deduplicação **entre fontes** continua sem automação e fora desta decisão.
 
 ## Alternativas consideradas

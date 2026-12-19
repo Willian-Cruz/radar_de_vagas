@@ -1,12 +1,19 @@
 """Garantias do ambiente de testes de integração."""
 
+import logging
+
 import pytest
 from sqlalchemy import text
-from alembic.config import Config
-from alembic.script import ScriptDirectory
 
+from alembic import command
+from alembic.autogenerate import compare_metadata
+from alembic.config import Config
+from alembic.migration import MigrationContext
+from alembic.script import ScriptDirectory
+from app.db import models  # noqa: F401  (popula Base.metadata)
+from app.db.base import Base
 from app.db.config import RAIZ_PROJETO
-from tests.integration.conftest import BANCO_DE_TESTE
+from tests.integration.conftest import BANCO_DE_TESTE, _config_alembic
 
 pytestmark = pytest.mark.integration
 
@@ -30,6 +37,22 @@ def test_schema_na_revisao_mais_recente(session):
     head = ScriptDirectory.from_config(config).get_current_head()
     atual = session.execute(text("SELECT version_num FROM alembic_version")).scalar()
     assert atual == head
+
+
+def test_modelos_sem_divergencia_do_banco(engine):
+    """Compara também os valores padrão, que o ``alembic check`` não verifica."""
+    with engine.connect() as conexao:
+        contexto = MigrationContext.configure(
+            conexao,
+            opts={"compare_type": True, "compare_server_default": True},
+        )
+        assert compare_metadata(contexto, Base.metadata) == []
+
+
+def test_alembic_nao_desativa_loggers_existentes(engine):
+    logger = logging.getLogger("radar.teste_loggers")
+    command.upgrade(_config_alembic(), "head")
+    assert logger.disabled is False
 
 
 def test_quatro_tabelas_do_modelo_existem(session):

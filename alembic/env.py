@@ -20,7 +20,9 @@ config = context.config
 
 # Interpreta o arquivo de configuração para logging Python
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Sem disable_existing_loggers=False, os loggers da aplicação já criados
+    # seriam desativados quando o Alembic roda no mesmo processo (ex.: testes).
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Define a URL de conexão a partir da configuração da aplicação (não expõe credenciais).
 # get_database_url valida APP_ENV e recusa PROD sem confirmação explícita (ADR-0004).
