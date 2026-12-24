@@ -6,7 +6,7 @@ O Radar de Vagas é um projeto educacional e demonstrativo de Engenharia de Dado
 
 A proposta é transformar informações disponíveis em portais de emprego em dados estruturados, permitindo identificar competências, qualificações e características demandadas pelo mercado de trabalho.
 
-> 🚧 **Status:** Em desenvolvimento — persistência, contrato dos coletores e coletor sintético implementados (etapas 0 a 3). Pipeline e CLI ainda não foram implementados.
+> 🚧 **Status:** Em desenvolvimento — persistência, contrato dos coletores e coletor sintético implementados (etapas 0 a 3). Pipeline mínimo e runner (`python -m app.executar`) implementados e validados em DEV (etapa 4, em revisão). A CLI ainda não foi implementada.
 
 ---
 
@@ -236,6 +236,25 @@ $env:APP_ENV = "test"
 alembic upgrade head
 alembic check
 ```
+
+---
+
+## ▶️ Executar o pipeline (runner mínimo)
+
+Com o ambiente virtual ativo, o `.env` de DEV preenchido e as migrations aplicadas no banco DEV (`alembic upgrade head` com `APP_ENV=dev`), o comando abaixo coleta a fixture **sintética** e grava no PostgreSQL do ambiente indicado por `APP_ENV`:
+
+```bash
+APP_ENV=dev python -m app.executar
+```
+
+No PowerShell: `$env:APP_ENV = "dev"; python -m app.executar`.
+
+- Imprime uma linha final com `execucao_id`, `status`, `ambiente` e os totais coletados e persistidos; os logs (`chave=valor`) vão para a saída de erro.
+- Código de saída `0` para `sucesso` e `parcial`; `1` para `falha`, configuração inválida ou execução recusada.
+- A fixture tem 11 itens, dos quais 5 são rejeitados de propósito pela validação; por isso o status esperado é `parcial` (11 coletadas, 6 persistidas).
+- Cada execução cria um registro em `execucoes_pipeline`; as oportunidades já existentes não são duplicadas (ganham uma nova observação).
+- O coletor sintético é recusado em PROD. Não migra o banco: o schema precisa estar no `head`.
+- Este runner não é a CLI da Etapa 5: não escolhe coletor nem parâmetros.
 
 ---
 

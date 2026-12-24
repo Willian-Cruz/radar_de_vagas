@@ -1,8 +1,8 @@
 # Active Task — Radar de Vagas
 
-**Status:** Concluído — Etapa 3 na `main` (PR nº 2), com CI aprovado  
-**Etapa:** Etapa 3 — Contrato comum dos coletores e primeiro coletor sintético  
-**Tarefa atual:** Contrato do coletor e coletor sintético (seção 16)  
+**Status:** Parcial — Etapa 4 implementada e validada em teste e DEV (24/12/2026), com runner mínimo `python -m app.executar`; aguardando revisão do responsável
+**Etapa:** Etapa 4 — Pipeline mínimo e persistência ponta a ponta
+**Tarefa atual:** pipeline sequencial do coletor sintético ao banco DEV
 **Responsável pelas decisões:** Responsável pelo projeto
 
 ---
@@ -486,7 +486,79 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 17. Próxima ação
 
-Nenhuma ação em andamento. A Etapa 4 só deve ser iniciada quando o responsável solicitar.
+### Etapa 4 — Pipeline mínimo (iniciada nesta sessão)
+
+**Status:** Implementada e validada em 24/12/2026 no banco de teste e no DEV (ver "Validação de 24/12/2026"). Não concluída: falta revisão e a decisão sobre o marco "comando documentado" (CLI é a Etapa 5).
+
+- Criado `app/pipeline.py` com registro da fonte, execução antes da coleta, validação do contrato, gravação por savepoint, histórico por observação, hash SHA-256, contadores, status final e logs `chave=valor`.
+- O pipeline obtém `APP_ENV` pela configuração existente e recusa coletor sintético em PROD. Não executa migrations.
+- Criados testes de integração em `tests/integration/test_pipeline.py` para persistência da fixture, histórico sem duplicação, bloqueio em PROD e falha da coleta.
+- Fonte real desejada para avaliação futura: Gupy. O responsável informou que, por enquanto, o uso pretendido é apenas para testes. Nenhum acesso ao Gupy ou coleta real foi feito; o cadastro de fontes continua sem autorização.
+
+**Validações desta sessão:**
+
+- `python -m ruff check app tests`: não executado; `python` não está disponível no PATH.
+- `./.venv/bin/python -m ruff check app tests`: não executado; Ruff ausente na `.venv`.
+- `./.venv/bin/python -m pytest -q tests/integration/test_pipeline.py`: não executado; Pytest ausente na `.venv`.
+- `python3 -m py_compile app/pipeline.py tests/integration/test_pipeline.py`: passou.
+- `git diff --check`: passou.
+- PostgreSQL DEV não consultado nem alterado.
+
+**Pendências:** preparar ambiente com dependências fixadas, executar Ruff e testes no banco isolado de teste, corrigir achados, revisar integração e só então avaliar uma execução em DEV. A criação de branch foi tentada, mas o Git não permitiu escrita em `.git`; alterações permanecem na `main`, sem commit.
+
+### Validação de 24/12/2026 (branch `feat/pipeline-minimo`, sem commit)
+
+**Ambiente (máquina agora é Linux, PostgreSQL 18.7 local):**
+
+- `.venv` recriada com Python 3.11.18 (uv instalado via PyPI em venv descartável; `uv python install 3.11`). O Python 3.14 da `.venv` anterior não instalava as versões fixadas (`pydantic-core==2.23.4`). `requirements*.txt` não foram alterados.
+- Criados, com autorização do plano aprovado: roles `radar_vagas_dev` e `radar_vagas_test` (sem superusuário, `CREATEDB` ou `CREATEROLE`) e os bancos de mesmo nome, de propriedade de cada role. Senhas aleatórias gravadas só em `.env` (`APP_ENV=dev`) e `.env.test`, ignorados pelo Git. O banco `dw_roles` (outro projeto) não foi tocado. PROD não foi tocado.
+
+**Correção encontrada pelos testes:**
+
+- `app/pipeline.py`: a primeira observação gravava `payload_original=None`, que o SQLAlchemy persiste como JSON `null` em `JSONB`, e não como `NULL` de SQL (contra `docs/data/dicionario-dados.md` e a proposta v2). Corrigido com `sqlalchemy.null()`. Sem alteração de modelo ou migration.
+- `tests/integration/test_pipeline.py`: a expectativa de 6 observações com payload estava errada para payload idêntico (o correto é 0, por regra documentada); marcado com `integration`; acrescentados testes de payload alterado (grava o payload na observação) e de `\u0000` (o registro falha sozinho, status `parcial`).
+
+**Validações executadas e resultados:**
+
+- `ruff check .`: sem erros.
+- `pytest -q`: 148 passaram (84 sem integração, 64 com integração). O banco de teste terminou com 0 linhas nas quatro tabelas.
+- `APP_ENV=test alembic current`: `5737f35a0ea1 (head)`; `alembic check`: sem diferenças.
+- DEV: `APP_ENV=dev alembic upgrade head` (de vazio até `5737f35a0ea1`); `alembic check` sem diferenças.
+- DEV: `ColetorSintetico` executado duas vezes por script descartável (fora do repositório). Conferido por SQL: 1 fonte (`sintetica=true`); 2 execuções `parcial`, `ambiente=dev`, 11 coletadas, 6 persistidas, 5 rejeições (uma por motivo), `fim_em` preenchido; 6 oportunidades; 12 observações, todas com `payload_original` `NULL` (payload idêntico) e nenhuma com JSON `null`. Os dados sintéticos permanecem no DEV.
+
+**Não validado:**
+
+- CI no GitHub para esta branch.
+- Falha do `commit` final do pipeline (a execução ficaria em `em_execucao`) e sessão abortada por erro de banco fora do savepoint: não testados nem corrigidos.
+- `downgrade` no DEV.
+- Execução por comando documentado (não existe CLI).
+
+**Pendências / decisões do responsável:**
+
+- O roadmap cita um "comando documentado" como marco da Etapa 4. Decidir: manter para a Etapa 5 (CLI) ou criar agora um runner mínimo.
+- Alternativa estrutural: `JSONB(none_as_null=True)` no modelo evitaria o mesmo erro em futuros escritores; exige decisão por mudar o modelo.
+- O README ainda descreve o PostgreSQL no Windows.
+- Os usuários de DEV e de teste ainda conseguem conectar no banco um do outro (pendência da seção 15).
+
+### Runner mínimo (24/12/2026, decisão do responsável)
+
+O responsável decidiu criar um runner mínimo agora, para cumprir o marco "comando documentado" da Etapa 4. A CLI (Etapa 5) segue não implementada.
+
+- `app/executar.py`: `main()` executa o `ColetorSintetico` no banco do ambiente de `APP_ENV`, imprime `execucao_id`, `status`, `ambiente` e totais, e retorna `0` (`sucesso`/`parcial`) ou `1` (`falha`, configuração inválida, execução recusada). Comando: `python -m app.executar`. Sem escolha de coletor nem parâmetros.
+- `tests/integration/test_executar.py` (3 testes: execução, recusa em PROD, falha da coleta) e `tests/test_executar.py` (1 teste de configuração inválida, sem banco).
+- `README.md`: seção "Executar o pipeline (runner mínimo)" e linha de status.
+
+**Validações executadas e resultados:**
+
+- `ruff check .`: sem erros. `pytest -q`: 152 passaram. Banco de teste com 0 linhas nas quatro tabelas ao final.
+- `APP_ENV=dev python -m app.executar`: saída `execucao_id=4 status=parcial ambiente=dev total_coletadas=11 total_persistidas=6`, código de saída 0. DEV depois: 4 execuções, 6 oportunidades, 24 observações, nenhuma com payload (payload idêntico).
+- `APP_ENV=prod python -m app.executar`: recusado com `configuracao_invalida` (variáveis de PROD inexistentes) e código 1. A recusa do coletor sintético em PROD está coberta por teste; nenhum acesso a PROD foi feito.
+
+**Incidente registrado:** a primeira versão de `tests/test_executar.py` chamava `main()` sem substituir a criação do engine; sem `APP_ENV`, a configuração carregou o `.env` de DEV e **executou o pipeline no banco DEV** (execução nº 3). O teste foi corrigido para não acessar banco. Efeito: uma execução sintética a mais no DEV (dados sintéticos; nada foi apagado). O DEV tem, portanto, 4 execuções, e não as 2 da validação anterior.
+
+**Não validado:** os mesmos itens de "Não validado" acima, exceto o comando documentado, agora existente.
+
+**Próxima ação:** o responsável revisar as alterações da branch `feat/pipeline-minimo` e decidir sobre o commit; só então a Etapa 5 (CLI).
 
 ---
 
@@ -518,3 +590,4 @@ Nenhuma ação em andamento. A Etapa 4 só deve ser iniciada quando o responsáv
 | 19/12/2026 | Etapa 3 na branch `feat/coletor-sintetico`: contrato dos coletores, validação em `contrato.py` (aprovada pelo responsável) e coletor sintético; 142 testes passam. Commit autorizado pelo responsável; sem push. |
 | 19/12/2026 | PR nº 2 (`feat/coletor-sintetico` para a `main`) aberto pelo responsável; CI aprovado em `bbb72e0`. |
 | 19/12/2026 | PR nº 2 mesclado na `main` pelo responsável (`7ba64ff`); CI da `main` aprovado. |
+| 24/12/2026 | Etapa 4 na branch `feat/pipeline-minimo`: ambiente Linux preparado (Python 3.11, bancos DEV e teste); correção do `payload_original` nulo; 148 testes passam; pipeline sintético executado no DEV. Sem commit. |
