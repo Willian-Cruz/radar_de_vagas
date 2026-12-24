@@ -36,7 +36,7 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 
 **Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`, público)  
 **Branch padrão:** `main`  
-**Commit de referência:** `e1252d0` — `Merge pull request #3 from Willian-Cruz/feat/pipeline-minimo`  
+**Commit de referência:** `2b533b9` — `Merge pull request #4 from Willian-Cruz/docs/registra-ci-pr-3`  
 **Branch de trabalho:** nenhuma em andamento
 
 ### Estado do Git
@@ -45,7 +45,9 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 - O CI passou no PR (`315cc54` e `b521ead`) e na `main` após o merge (`896ed7a`, execução 50522528679).
 - O PR nº 2 (`feat/coletor-sintetico` para a `main`) foi mesclado pelo responsável em 19/12/2026, com commit de merge (`7ba64ff`). O CI passou no PR (`386e9b1`) e na `main` após o merge (execução CI nº 6).
 - O PR nº 3 (`feat/pipeline-minimo` para a `main`) foi mesclado em 24/12/2026 (19:09 UTC), com commit de merge (`e1252d0`). O CI passou no PR (execução 51649845687, commit `d3c9d3c`, job `qualidade-e-testes`) e na `main` após o merge (execução 51650185130, commit `e1252d0`).
-- As branches dos blocos, `fix/auditoria`, `feat/coletor-sintetico` e `feat/pipeline-minimo` já estão contidas na `main`.
+- O PR nº 4 (`docs/registra-ci-pr-3` para a `main`, somente este arquivo) foi mesclado em 24/12/2026 (19:14 UTC), com commit de merge (`2b533b9`). O CI passou no PR (execução 51650722512, commit `0983e3d`) e na `main` após o merge (execução 51650857533, commit `2b533b9`).
+- As branches dos blocos, `fix/auditoria`, `feat/coletor-sintetico`, `feat/pipeline-minimo` e `docs/registra-ci-pr-3` estavam contidas na `main`.
+- **Limpeza de branches (24/12/2026, autorizada pelo responsável):** excluídas as 2 branches locais mescladas (`docs/registra-ci-pr-3` e `feat/pipeline-minimo`, com `git branch -d`) e as 12 remotas mescladas (`chore/limpeza`, `chore/saneamento-docs`, `chore/tooling-ci`, `docs/governanca-decisoes`, `docs/registra-ci-pr-3`, `docs/specs-etapa-3`, `feat/coletor-sintetico`, `feat/modelo-v2`, `feat/pipeline-minimo`, `feat/seguranca-ambiente`, `fix/auditoria` e `test/integracao-persistencia`). Antes, conferido que todas estavam contidas na `origin/main` e que não havia PR aberto. Resta apenas a `main`, no remoto e no local (`git ls-remote --heads origin`: só `main`, em `2b533b9`).
 
 ---
 
@@ -373,7 +375,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 - **Worktree órfão do Kilo:** `C:/Users/Cliente/.local/share/kilo/worktree-pool/radar-de-vagas-29036b9ebf39/strong-borogovia` (`2110df7`, HEAD destacado), fora deste repositório de trabalho. Não foi removido.
 - **Baseline:** o `implementation-baseline.md` não lista o `python-dotenv` na tabela de tecnologias. O ADR-0003 foi aceito, mas incluir a linha altera uma fonte de verdade e depende da sua decisão.
-- **Branches vazias:** `chore/saneamento-docs` e `docs/governanca-decisoes` seguem existindo; a exclusão depende de autorização.
+- ~~**Branches vazias:** `chore/saneamento-docs` e `docs/governanca-decisoes` seguem existindo; a exclusão depende de autorização.~~ Resolvido em 24/12/2026: ambas foram excluídas do remoto (ver seção 2).
 
 ### Pendente
 
@@ -439,7 +441,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 - Os usuários de DEV e de teste conseguem conectar no banco um do outro.
 - A decisão D4 em `decisoes-pendentes.md` ainda cita o Bloco 4 como pendente de detalhes.
 - O teste de histórico reconstrói o payload por `execucao_id`; a proposta v2 define por `observado_em`.
-- Apagar as branches auxiliares, já contidas na `main`, e remover o worktree antigo do Kilo.
+- ~~Apagar as branches auxiliares, já contidas na `main`~~ (resolvido em 24/12/2026, ver seção 2). Permanece pendente remover o worktree antigo do Kilo (fora deste repositório; não foi tocado).
 
 ## 16. Etapa 3 — Contrato do coletor e coletor sintético
 
@@ -577,7 +579,7 @@ O workflow executa Ruff, `alembic upgrade head`, `alembic check` e Pytest em um 
 - `JSONB(none_as_null=True)` no modelo (alternativa estrutural já descrita acima).
 - O README ainda descreve o PostgreSQL no Windows.
 - O DEV contém 4 execuções sintéticas (uma delas por incidente de teste, já registrado) e as pendências da seção 15.
-- A branch local `feat/pipeline-minimo` está mesclada e pode ser excluída; a exclusão depende de autorização.
+- ~~A branch local `feat/pipeline-minimo` está mesclada e pode ser excluída.~~ Resolvido em 24/12/2026: branches locais e remotas mescladas excluídas (ver seção 2).
 
 **Próxima ação:** o responsável definir a Etapa 5 (interface de linha de comando), que substituirá o runner mínimo. Não iniciada.
 
@@ -614,3 +616,5 @@ O workflow executa Ruff, `alembic upgrade head`, `alembic check` e Pytest em um 
 | 24/12/2026 | Etapa 4 na branch `feat/pipeline-minimo`: ambiente Linux preparado (Python 3.11, bancos DEV e teste); correção do `payload_original` nulo; 148 testes passam; pipeline sintético executado no DEV. Sem commit. |
 | 24/12/2026 | Runner mínimo (`python -m app.executar`) criado por decisão do responsável; 152 testes passam. Commit `d3c9d3c`; PR nº 3 aberto. |
 | 24/12/2026 | PR nº 3 mesclado na `main` pelo responsável (`e1252d0`); CI aprovado no PR (execução 51649845687) e na `main` (execução 51650185130). Etapa 4 concluída. |
+| 24/12/2026 | PR nº 4 (registro do CI do PR nº 3) mesclado na `main` pelo responsável (`2b533b9`); CI aprovado no PR (execução 51650722512) e na `main` (execução 51650857533). |
+| 24/12/2026 | Limpeza de branches autorizada pelo responsável: 2 locais e 12 remotas mescladas excluídas; resta apenas a `main`. Sem nova branch; alteração deste arquivo feita na `main`, sem commit. |
