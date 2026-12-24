@@ -1,6 +1,6 @@
 # Active Task — Radar de Vagas
 
-**Status:** Parcial — Etapa 4 implementada e validada em teste e DEV (24/12/2026), com runner mínimo `python -m app.executar`; aguardando revisão do responsável
+**Status:** Etapa 4 concluída e mesclada na `main` pelo PR nº 3 (24/12/2026), com CI aprovado; aguardando definição da próxima etapa (Etapa 5, CLI)
 **Etapa:** Etapa 4 — Pipeline mínimo e persistência ponta a ponta
 **Tarefa atual:** pipeline sequencial do coletor sintético ao banco DEV
 **Responsável pelas decisões:** Responsável pelo projeto
@@ -36,7 +36,7 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 
 **Repositório:** `Willian-Cruz/radar_de_vagas` (remoto `origin`, público)  
 **Branch padrão:** `main`  
-**Commit de referência:** `7ba64ff` — `Merge pull request #2 from Willian-Cruz/feat/coletor-sintetico`  
+**Commit de referência:** `e1252d0` — `Merge pull request #3 from Willian-Cruz/feat/pipeline-minimo`  
 **Branch de trabalho:** nenhuma em andamento
 
 ### Estado do Git
@@ -44,7 +44,8 @@ O plano de correção está organizado em blocos, cada um em sua própria branch
 - A `main` contém o código. O PR nº 1 (`fix/auditoria` para a `main`) foi mesclado pelo responsável em 19/12/2026, com commit de merge.
 - O CI passou no PR (`315cc54` e `b521ead`) e na `main` após o merge (`896ed7a`, execução 50522528679).
 - O PR nº 2 (`feat/coletor-sintetico` para a `main`) foi mesclado pelo responsável em 19/12/2026, com commit de merge (`7ba64ff`). O CI passou no PR (`386e9b1`) e na `main` após o merge (execução CI nº 6).
-- As branches dos blocos, `fix/auditoria` e `feat/coletor-sintetico` já estão contidas na `main`.
+- O PR nº 3 (`feat/pipeline-minimo` para a `main`) foi mesclado em 24/12/2026 (19:09 UTC), com commit de merge (`e1252d0`). O CI passou no PR (execução 51649845687, commit `d3c9d3c`, job `qualidade-e-testes`) e na `main` após o merge (execução 51650185130, commit `e1252d0`).
+- As branches dos blocos, `fix/auditoria`, `feat/coletor-sintetico` e `feat/pipeline-minimo` já estão contidas na `main`.
 
 ---
 
@@ -486,9 +487,9 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 ## 17. Próxima ação
 
-### Etapa 4 — Pipeline mínimo (iniciada nesta sessão)
+### Etapa 4 — Pipeline mínimo e persistência ponta a ponta
 
-**Status:** Implementada e validada em 24/12/2026 no banco de teste e no DEV (ver "Validação de 24/12/2026"). Não concluída: falta revisão e a decisão sobre o marco "comando documentado" (CLI é a Etapa 5).
+**Status:** Concluída em 24/12/2026 e mesclada na `main` pelo PR nº 3 (`e1252d0`). Validada no banco de teste, no DEV e no CI do GitHub (ver "Validação de 24/12/2026" e "Resultado do CI"). Marco operacional atendido por `python -m app.executar`; a CLI completa é a Etapa 5. Limitações conhecidas em "Não validado" e "Pendências".
 
 - Criado `app/pipeline.py` com registro da fonte, execução antes da coleta, validação do contrato, gravação por savepoint, histórico por observação, hash SHA-256, contadores, status final e logs `chave=valor`.
 - O pipeline obtém `APP_ENV` pela configuração existente e recusa coletor sintético em PROD. Não executa migrations.
@@ -506,7 +507,7 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 
 **Pendências:** preparar ambiente com dependências fixadas, executar Ruff e testes no banco isolado de teste, corrigir achados, revisar integração e só então avaliar uma execução em DEV. A criação de branch foi tentada, mas o Git não permitiu escrita em `.git`; alterações permanecem na `main`, sem commit.
 
-### Validação de 24/12/2026 (branch `feat/pipeline-minimo`, sem commit)
+### Validação de 24/12/2026 (branch `feat/pipeline-minimo`, mesclada no PR nº 3)
 
 **Ambiente (máquina agora é Linux, PostgreSQL 18.7 local):**
 
@@ -526,16 +527,16 @@ O responsável autorizou, em 14/12/2026, a criação do banco e do usuário de t
 - DEV: `APP_ENV=dev alembic upgrade head` (de vazio até `5737f35a0ea1`); `alembic check` sem diferenças.
 - DEV: `ColetorSintetico` executado duas vezes por script descartável (fora do repositório). Conferido por SQL: 1 fonte (`sintetica=true`); 2 execuções `parcial`, `ambiente=dev`, 11 coletadas, 6 persistidas, 5 rejeições (uma por motivo), `fim_em` preenchido; 6 oportunidades; 12 observações, todas com `payload_original` `NULL` (payload idêntico) e nenhuma com JSON `null`. Os dados sintéticos permanecem no DEV.
 
-**Não validado:**
+**Não validado (na época; atualizado abaixo):**
 
-- CI no GitHub para esta branch.
+- CI no GitHub para esta branch (resolvido: ver "Resultado do CI").
 - Falha do `commit` final do pipeline (a execução ficaria em `em_execucao`) e sessão abortada por erro de banco fora do savepoint: não testados nem corrigidos.
 - `downgrade` no DEV.
-- Execução por comando documentado (não existe CLI).
+- Execução por comando documentado (resolvido: runner mínimo, abaixo).
 
 **Pendências / decisões do responsável:**
 
-- O roadmap cita um "comando documentado" como marco da Etapa 4. Decidir: manter para a Etapa 5 (CLI) ou criar agora um runner mínimo.
+- ~~O roadmap cita um "comando documentado" como marco da Etapa 4.~~ Resolvido: o responsável optou por criar o runner mínimo (abaixo).
 - Alternativa estrutural: `JSONB(none_as_null=True)` no modelo evitaria o mesmo erro em futuros escritores; exige decisão por mudar o modelo.
 - O README ainda descreve o PostgreSQL no Windows.
 - Os usuários de DEV e de teste ainda conseguem conectar no banco um do outro (pendência da seção 15).
@@ -556,9 +557,29 @@ O responsável decidiu criar um runner mínimo agora, para cumprir o marco "coma
 
 **Incidente registrado:** a primeira versão de `tests/test_executar.py` chamava `main()` sem substituir a criação do engine; sem `APP_ENV`, a configuração carregou o `.env` de DEV e **executou o pipeline no banco DEV** (execução nº 3). O teste foi corrigido para não acessar banco. Efeito: uma execução sintética a mais no DEV (dados sintéticos; nada foi apagado). O DEV tem, portanto, 4 execuções, e não as 2 da validação anterior.
 
-**Não validado:** os mesmos itens de "Não validado" acima, exceto o comando documentado, agora existente.
+### Resultado do CI (verificado em 24/12/2026 pelo GitHub)
 
-**Próxima ação:** o responsável revisar as alterações da branch `feat/pipeline-minimo` e decidir sobre o commit; só então a Etapa 5 (CLI).
+| Execução | Evento | Commit | Resultado |
+|---|---|---|---|
+| 51649845687 (job `qualidade-e-testes`) | `pull_request` (PR nº 3) | `d3c9d3c` | sucesso |
+| 51650185130 | `push` na `main` após o merge | `e1252d0` | sucesso |
+
+O workflow executa Ruff, `alembic upgrade head`, `alembic check` e Pytest em um PostgreSQL 18 efêmero, com o usuário de teste sem superusuário. Foi a primeira execução do CI com o pipeline e o runner, e confirma que ambos funcionam fora da máquina de desenvolvimento. Os detalhes dos passos individuais não foram lidos; o resultado consultado é o status da execução e do job.
+
+**Não validado (situação atual):**
+
+- Falha do `commit` final do pipeline (a execução ficaria em `em_execucao`) e sessão abortada por erro de banco fora do savepoint: não testados nem corrigidos.
+- `downgrade` no DEV.
+- Execução do pipeline em PROD: não realizada nem prevista nesta etapa.
+
+**Pendências / decisões do responsável:**
+
+- `JSONB(none_as_null=True)` no modelo (alternativa estrutural já descrita acima).
+- O README ainda descreve o PostgreSQL no Windows.
+- O DEV contém 4 execuções sintéticas (uma delas por incidente de teste, já registrado) e as pendências da seção 15.
+- A branch local `feat/pipeline-minimo` está mesclada e pode ser excluída; a exclusão depende de autorização.
+
+**Próxima ação:** o responsável definir a Etapa 5 (interface de linha de comando), que substituirá o runner mínimo. Não iniciada.
 
 ---
 
@@ -591,3 +612,5 @@ O responsável decidiu criar um runner mínimo agora, para cumprir o marco "coma
 | 19/12/2026 | PR nº 2 (`feat/coletor-sintetico` para a `main`) aberto pelo responsável; CI aprovado em `bbb72e0`. |
 | 19/12/2026 | PR nº 2 mesclado na `main` pelo responsável (`7ba64ff`); CI da `main` aprovado. |
 | 24/12/2026 | Etapa 4 na branch `feat/pipeline-minimo`: ambiente Linux preparado (Python 3.11, bancos DEV e teste); correção do `payload_original` nulo; 148 testes passam; pipeline sintético executado no DEV. Sem commit. |
+| 24/12/2026 | Runner mínimo (`python -m app.executar`) criado por decisão do responsável; 152 testes passam. Commit `d3c9d3c`; PR nº 3 aberto. |
+| 24/12/2026 | PR nº 3 mesclado na `main` pelo responsável (`e1252d0`); CI aprovado no PR (execução 51649845687) e na `main` (execução 51650185130). Etapa 4 concluída. |
